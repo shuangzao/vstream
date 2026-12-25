@@ -2,7 +2,8 @@
 import createCache from "@emotion/cache";
 import { CacheProvider, Global, ThemeProvider } from "@emotion/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useServerInsertedHTML } from "next/navigation";
+import { useRouter, useServerInsertedHTML } from "next/navigation";
+import { I18nProvider, RouterProvider } from "react-aria-components";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { globalStyles } from "@/styles/global";
@@ -12,6 +13,7 @@ const ThemeModeContext = createContext<{ mode: "light" | "dark"; toggle: () => v
 });
 export const useThemeMode = () => useContext(ThemeModeContext);
 export function Providers({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const [mode, setMode] = useState<"light" | "dark">("dark");
   const [queryClient] = useState(() => new QueryClient());
   const cache = useMemo(() => {
@@ -37,7 +39,11 @@ export function Providers({ children }: { children: ReactNode }) {
       >
         <ThemeProvider theme={theme}>
           <Global styles={globalStyles(theme)} />
-          <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+          <I18nProvider locale="id-ID">
+            <RouterProvider navigate={(href) => router.push(href)}>
+              <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+            </RouterProvider>
+          </I18nProvider>
         </ThemeProvider>
       </ThemeModeContext.Provider>
     </CacheProvider>

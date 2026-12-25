@@ -21,6 +21,7 @@ import {
   registerAction,
   type AuthState,
 } from "../application/auth-actions";
+import { OAuthButtons } from "./OAuthButtons";
 const schema = z.object({
   email: z.string().email("Email tidak valid"),
   password: z.string().min(8, "Kata sandi minimal 8 karakter").optional().or(z.literal("")),
@@ -28,7 +29,15 @@ const schema = z.object({
   username: z.string().optional(),
 });
 type Values = z.infer<typeof schema>;
-export function AuthForm({ mode, next }: { mode: "login" | "register" | "forgot"; next?: string }) {
+export function AuthForm({
+  mode,
+  next,
+  initialError,
+}: {
+  mode: "login" | "register" | "forgot";
+  next?: string;
+  initialError?: string;
+}) {
   const action =
     mode === "login" ? loginAction : mode === "register" ? registerAction : forgotAction;
   const [state, formAction, pending] = useActionState<AuthState, FormData>(action, {});
@@ -74,13 +83,16 @@ export function AuthForm({ mode, next }: { mode: "login" | "register" | "forgot"
               {errors.password ? <FieldError>{errors.password.message}</FieldError> : null}
             </>
           ) : null}
-          {state.error ? <FieldError role="alert">{state.error}</FieldError> : null}
+          {state.error || initialError ? (
+            <FieldError role="alert">{state.error ?? initialError}</FieldError>
+          ) : null}
           {state.message ? <Success role="status">{state.message}</Success> : null}
           <Submit loading={pending} type="submit">
             <Icon size={18} aria-hidden />
             {title}
           </Submit>
         </form>
+        {mode !== "forgot" ? <OAuthButtons next={next} /> : null}
         <Muted>
           {mode === "login" ? (
             <>

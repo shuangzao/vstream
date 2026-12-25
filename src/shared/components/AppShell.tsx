@@ -20,7 +20,7 @@ import {
   Sun,
   User,
 } from "lucide-react";
-import { Avatar, Button, GhostLink, Input, LinkButton } from "./ui";
+import { Avatar, Button, GhostLink, LinkButton, SearchInput, Tooltip } from "./ui";
 import { useThemeMode } from "@/app/providers";
 export interface ShellUser {
   displayName: string;
@@ -54,20 +54,27 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
           VStream
         </Logo>
         <SearchForm onSubmit={submit} role="search">
-          <Input
+          <SearchInput
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={setQ}
             placeholder="Cari video, kreator, kategori"
-            aria-label="Cari"
+            ariaLabel="Cari"
           />
           <Button type="submit" variant="ghost" aria-label="Cari">
             <Search size={18} aria-hidden />
           </Button>
         </SearchForm>
         <HeaderActions>
-          <IconBtn onClick={toggle} aria-label="Ganti tema">
-            {mode === "dark" ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />}
-          </IconBtn>
+          <Tooltip content={mode === "dark" ? "Tema terang" : "Tema gelap"}>
+            <Button
+              variant="ghost"
+              onPress={toggle}
+              aria-label="Ganti tema"
+              style={{ padding: 9, borderRadius: "50%" }}
+            >
+              {mode === "dark" ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />}
+            </Button>
+          </Tooltip>
           {user ? (
             <>
               <IconLink href="/dashboard/notifications" aria-label="Notifikasi">
@@ -178,18 +185,6 @@ const HeaderActions = styled.div`
   align-items: center;
   gap: 12px;
   margin-left: auto;
-`;
-const IconBtn = styled.button`
-  display: inline-flex;
-  padding: 9px;
-  border-radius: 50%;
-  border: 0;
-  cursor: pointer;
-  background: transparent;
-  color: ${(p) => p.theme.colors.text};
-  &:hover {
-    background: ${(p) => p.theme.colors.surface2};
-  }
 `;
 const IconLink = styled(Link)`
   display: inline-flex;

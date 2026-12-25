@@ -1,8 +1,9 @@
 # VStream
 
 Platform berbagi dan streaming video full-stack: Next.js (App Router, React Server
-Components), TypeScript strict, Emotion CSS, dan Supabase (PostgreSQL, Auth, Storage,
-Realtime). UI Bahasa Indonesia, ikon Lucide React, tanpa emoji.
+Components), TypeScript strict, Emotion CSS, React Aria Components, dan Supabase
+(PostgreSQL, Auth, Storage, Realtime). UI Bahasa Indonesia, ikon Lucide React
+(logo brand Google/GitHub memakai SVG resmi), tanpa emoji.
 
 ## Fitur
 
@@ -13,8 +14,11 @@ Realtime). UI Bahasa Indonesia, ikon Lucide React, tanpa emoji.
   hitung penayangan, riwayat tontonan.
 - Kategori dan pencarian full-text PostgreSQL (video + kreator), urut terbaru/trending,
   paginasi.
-- Auth email/kata sandi Supabase SSR: daftar, verifikasi email, masuk, keluar, lupa
-  kata sandi, refresh sesi via proxy, halaman terlindungi.
+- Auth email/kata sandi + OAuth Google/GitHub Supabase SSR: daftar, verifikasi email,
+  masuk, keluar, lupa kata sandi, refresh sesi via proxy, halaman terlindungi.
+- Komponen interaktif berbasis React Aria Components (Button, TextField, Select,
+  SearchField, Menu, Dialog/Modal, Tooltip, Tabs, Checkbox, Switch) dengan styling
+  Emotion: label, fokus terlihat, dan navigasi keyboard bawaan.
 - Dashboard kreator: ringkasan penayangan/video/pelanggan, unggah video + thumbnail ke
   Supabase Storage, kelola video (edit, visibilitas, hapus), playlist, riwayat,
   notifikasi, pengaturan profil.
@@ -60,7 +64,15 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-5. Jadikan diri admin setelah daftar (SQL Editor):
+5. Aktifkan login sosial (opsional): Authentication > Providers, nyalakan Google dan
+   GitHub lalu isi Client ID + Client Secret dari masing-masing provider. Callback URL
+   yang didaftarkan di Google Cloud Console / GitHub OAuth App adalah
+   `https://buzkpkutprzqaanipbua.supabase.co/auth/v1/callback`
+   (umumnya `https://<ref>.supabase.co/auth/v1/callback`). Di aplikasi, tombol
+   "Lanjut dengan Google/GitHub" memakai `signInWithOAuth` dengan redirect kembali ke
+   `/auth/callback` origin aplikasi; profil pengguna OAuth dibuat otomatis oleh trigger
+   `handle_new_user` dari metadata/email.
+6. Jadikan diri admin setelah daftar (SQL Editor):
 
 ```sql
 update public.profiles set role = 'admin' where username = '<username-kamu>';

@@ -3,6 +3,7 @@ import styled from "@emotion/styled";
 import Hls from "hls.js";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle } from "lucide-react";
+import { Select } from "@/shared/components/ui";
 export function VideoPlayer({
   src,
   poster,
@@ -67,7 +68,7 @@ export function VideoPlayer({
         {levels.length > 1 ? (
           <label>
             Kualitas{" "}
-            <select
+            <Select
               value={level}
               onChange={(e) => setLevel(Number(e.target.value))}
               aria-label="Kualitas video"
@@ -78,12 +79,12 @@ export function VideoPlayer({
                   {l.height}p
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         ) : null}
         <label>
           Kecepatan{" "}
-          <select
+          <Select
             value={speed}
             onChange={(e) => setSpeed(Number(e.target.value))}
             aria-label="Kecepatan putar"
@@ -93,7 +94,7 @@ export function VideoPlayer({
                 {s}x
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </Controls>
       {error ? <ErrorText role="alert">{error}</ErrorText> : null}
