@@ -34,7 +34,7 @@ function buttonCss(theme: AppTheme, variant?: ButtonVariant) {
   return `
     display: inline-flex; align-items: center; gap: 8px; justify-content: center;
     border: 1px solid ${variant === "ghost" ? c.glassBorder : "transparent"};
-    ${variant === "ghost" ? `box-shadow: inset 0 1px 0 ${c.glassHighlight}; backdrop-filter: blur(10px) saturate(1.5); -webkit-backdrop-filter: blur(10px) saturate(1.5);` : ""}
+    ${variant === "ghost" ? `box-shadow: inset 0 1px 0 ${c.glassHighlight};` : ""}
     background: ${bg};
     color: ${variant === "ghost" ? c.text : c.accentText};
     padding: 10px 18px; border-radius: ${theme.radius.pill};
@@ -129,8 +129,6 @@ export const GhostLink = styled(AriaLink)`
   border: 1px solid ${(p) => p.theme.colors.glassBorder};
   background: ${(p) => p.theme.colors.chipBg};
   box-shadow: inset 0 1px 0 ${(p) => p.theme.colors.glassHighlight};
-  backdrop-filter: blur(10px) saturate(1.5);
-  -webkit-backdrop-filter: blur(10px) saturate(1.5);
   color: ${(p) => p.theme.colors.text};
   &[data-hovered] {
     background: ${(p) => p.theme.colors.surfaceHover};

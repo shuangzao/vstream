@@ -11,7 +11,7 @@ export const metadata: Metadata = {
  * Script pre-hydration: tentukan tema dari pilihan tersimpan atau
  * prefers-color-scheme sebelum cat pertama, supaya tidak ada flash tema salah.
  */
-const themeInitScript = `(function(){try{var t=localStorage.getItem("vstream-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";}var d=document.documentElement;d.dataset.theme=t;d.style.colorScheme=t;d.style.background=t==="light"?"#fbfbfc":"#0d0d11";}catch(e){}})();`;
+const themeInitScript = `(function(){try{var t=localStorage.getItem("vstream-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";}var d=document.documentElement;d.dataset.theme=t;var n=navigator;if((n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(n.deviceMemory&&n.deviceMemory<=2)||(n.connection&&n.connection.saveData)){d.dataset.perf="low";}d.style.colorScheme=t;d.style.background=t==="light"?"#ffffff":"#0f0f0f";}catch(e){}})();`;
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const profile = await getCurrentProfile();
   const unreadNotifications = profile ? await getUnreadNotificationCount(profile.id) : 0;

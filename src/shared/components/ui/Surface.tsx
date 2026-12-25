@@ -92,6 +92,6 @@ const AvatarFallback = styled.span`
     ${(p) => p.theme.colors.accent},
     ${(p) => p.theme.colors.accentHover}
   );
-  color: #fff;
+  color: ${(p) => p.theme.colors.accentText};
   font-weight: 700;
 `;

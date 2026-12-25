@@ -122,7 +122,7 @@ export function Tooltip({ content, children }: { content: string; children: Reac
 export const ModalBackdrop = styled(AriaModalOverlay)`
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
+  background: ${(p) => p.theme.colors.overlay};
   backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
@@ -162,7 +162,7 @@ const StyledModal = styled(AriaModal)`
 export const ModalBox = styled(AriaDialog)`
   ${(p) => glassCss(p.theme, true)}
   color: ${(p) => p.theme.colors.text};
-  border-radius: 24px;
+  border-radius: 28px;
   padding: ${(p) => p.theme.spacing.lg};
   @media (max-width: 700px) {
     padding: ${(p) => p.theme.spacing.md};

@@ -95,7 +95,7 @@ const Thumb = styled.div`
   aspect-ratio: 16 / 9;
   border-radius: 12px;
   overflow: hidden;
-  background: ${(p) => p.theme.colors.surface2};
+  background: ${(p) => p.theme.colors.thumbBg};
   border: 1px solid ${(p) => p.theme.colors.border};
   transition: box-shadow ${(p) => p.theme.transition};
 `;
@@ -217,7 +217,7 @@ const RelatedThumb = styled.div`
   aspect-ratio: 16 / 9;
   border-radius: 12px;
   overflow: hidden;
-  background: ${(p) => p.theme.colors.surface2};
+  background: ${(p) => p.theme.colors.thumbBg};
   border: 1px solid ${(p) => p.theme.colors.border};
   @media (max-width: 480px) {
     width: 140px;

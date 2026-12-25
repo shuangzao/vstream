@@ -50,6 +50,7 @@ export function Providers({ children }: { children: ReactNode }) {
       const next: ThemeMode = prev === "dark" ? "light" : "dark";
       document.documentElement.dataset.theme = next;
       document.documentElement.style.colorScheme = next;
+      document.documentElement.style.background = next === "light" ? "#ffffff" : "#0f0f0f";
       try {
         localStorage.setItem(THEME_STORAGE_KEY, next);
       } catch {

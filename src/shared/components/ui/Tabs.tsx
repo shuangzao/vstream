@@ -39,15 +39,15 @@ export const TabLink = styled(AriaLink)<{ active?: boolean }>`
   border: 1px solid ${(p) => (p.active ? "transparent" : p.theme.colors.border)};
   background: ${(p) => (p.active ? p.theme.colors.chipActiveBg : p.theme.colors.chipBg)};
   color: ${(p) => (p.active ? p.theme.colors.chipActiveText : p.theme.colors.text)};
-  backdrop-filter: blur(10px) saturate(1.5);
-  -webkit-backdrop-filter: blur(10px) saturate(1.5);
-  box-shadow: inset 0 1px 0 ${(p) => (p.active ? "transparent" : p.theme.colors.glassHighlight)};
-  box-shadow: ${(p) => (p.active ? p.theme.shadowSm : "none")};
+  box-shadow:
+    inset 0 1px 1px ${(p) => p.theme.colors.glassHighlight},
+    inset 0 -1px 1px ${(p) => p.theme.colors.glassEdge},
+    ${(p) => (p.active ? p.theme.shadowSm : "0 2px 8px rgba(0,0,0,0.06)")};
   transition:
     background ${(p) => p.theme.transition},
     color ${(p) => p.theme.transition},
     border-color ${(p) => p.theme.transition},
-    transform ${(p) => p.theme.transition},
+    transform ${(p) => p.theme.spring},
     box-shadow ${(p) => p.theme.transition};
   &[data-hovered] {
     background: ${(p) => (p.active ? p.theme.colors.chipActiveBg : p.theme.colors.surfaceHover)};
@@ -56,7 +56,7 @@ export const TabLink = styled(AriaLink)<{ active?: boolean }>`
     box-shadow: ${(p) => p.theme.shadowSm};
   }
   &[data-pressed] {
-    transform: translateY(0) scale(0.96);
+    transform: translateY(0) scale(0.94);
     box-shadow: none;
   }
   &[data-focus-visible] {

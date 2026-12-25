@@ -92,7 +92,7 @@ function LoadingBarInner() {
   if (!active && progress === 0) return null;
   return (
     <BarTrack role="progressbar" aria-label="Memuat halaman" aria-valuenow={Math.round(progress)}>
-      <BarFill style={{ width: `${progress}%`, opacity: fading ? 0 : 1 }} />
+      <BarFill style={{ transform: `scaleX(${progress / 100})`, opacity: fading ? 0 : 1 }} />
     </BarTrack>
   );
 }
@@ -117,6 +117,9 @@ const BarTrack = styled.div`
 `;
 const BarFill = styled.div`
   height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  will-change: transform;
   background: linear-gradient(
     90deg,
     ${(p) => p.theme.colors.accentHover},
@@ -127,7 +130,7 @@ const BarFill = styled.div`
     0 1px 4px ${(p) => p.theme.colors.focusRing};
   border-radius: 0 3px 3px 0;
   transition:
-    width 220ms ease-out,
+    transform 220ms ease-out,
     opacity 300ms ease;
   @media (prefers-reduced-motion: reduce) {
     transition: none;

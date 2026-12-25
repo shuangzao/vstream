@@ -420,7 +420,7 @@ const LogoMark = styled.span`
     ${(p) => p.theme.colors.accent},
     ${(p) => p.theme.colors.accentHover}
   );
-  color: #fff;
+  color: ${(p) => p.theme.colors.accentText};
   box-shadow: ${(p) => p.theme.shadowSm};
 `;
 const SearchForm = styled.form`
@@ -603,7 +603,7 @@ const BellBadge = styled.span`
   padding: 0 5px;
   border-radius: 999px;
   background: ${(p) => p.theme.colors.accent};
-  color: #fff;
+  color: ${(p) => p.theme.colors.accentText};
   font-size: 11px;
   font-weight: 700;
   display: inline-flex;
@@ -740,10 +740,10 @@ const Main = styled.main`
       ${(p) => p.theme.spacing.xxl};
   }
   @media (max-width: 900px) {
-    padding-bottom: 104px;
+    padding-bottom: 118px;
   }
   @media (max-width: 700px) {
-    padding: ${(p) => p.theme.spacing.md} ${(p) => p.theme.layout.gutterMobile} 104px;
+    padding: ${(p) => p.theme.spacing.md} ${(p) => p.theme.layout.gutterMobile} 118px;
   }
 `;
 const MobileNav = styled.nav`
@@ -751,16 +751,13 @@ const MobileNav = styled.nav`
   @media (max-width: 900px) {
     display: flex;
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
     z-index: 50;
     ${(p) => glassCss(p.theme, true)}
-    border-left: none;
-    border-right: none;
-    border-bottom: none;
-    border-top: 1px solid ${(p) => p.theme.colors.border};
-    padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    border-radius: 999px;
+    padding: 6px 8px;
   }
 `;
 const CenterPlus = styled.span`
@@ -792,8 +789,8 @@ const MobileLink = styled(Link)<{ active?: boolean }>`
   color: ${(p) => (p.active ? p.theme.colors.text : p.theme.colors.muted)};
   transition:
     color ${(p) => p.theme.transition},
-    transform ${(p) => p.theme.transition};
+    transform ${(p) => p.theme.spring};
   &:active {
-    transform: scale(0.92);
+    transform: scale(0.9);
   }
 `;

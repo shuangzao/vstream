@@ -184,7 +184,7 @@ const DrawerBackdrop = styled(AriaModalOverlay)`
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(0, 0, 0, 0.55);
+  background: ${(p) => p.theme.colors.overlay};
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
   display: flex;
@@ -249,7 +249,7 @@ const DrawerDialog = styled(AriaDialog)`
   border-top: none;
   border-bottom: none;
   border-left: 1px solid ${(p) => p.theme.colors.glassBorder};
-  border-radius: 24px 0 0 24px;
+  border-radius: 28px 0 0 28px;
   box-shadow: ${(p) => p.theme.shadowLg};
   outline: none;
   padding-bottom: env(safe-area-inset-bottom);
@@ -285,7 +285,7 @@ const LogoMark = styled.span`
     ${(p) => p.theme.colors.accent},
     ${(p) => p.theme.colors.accentHover}
   );
-  color: #fff;
+  color: ${(p) => p.theme.colors.accentText};
 `;
 const CloseButton = styled.button`
   display: inline-flex;
@@ -372,7 +372,7 @@ const GuestPrimary = styled(Link)`
   min-height: 46px;
   border-radius: 999px;
   background: ${(p) => p.theme.colors.accent};
-  color: #fff;
+  color: ${(p) => p.theme.colors.accentText};
   font-weight: 600;
   font-size: 15px;
 `;
@@ -397,7 +397,7 @@ const UploadLink = styled(Link)`
   min-height: 50px;
   border-radius: 999px;
   background: ${(p) => p.theme.colors.accent};
-  color: #fff;
+  color: ${(p) => p.theme.colors.accentText};
   font-weight: 700;
   font-size: 16px;
   margin-bottom: 6px;
@@ -453,7 +453,7 @@ const Badge = styled.span`
   padding: 0 7px;
   border-radius: 999px;
   background: ${(p) => p.theme.colors.accent};
-  color: #fff;
+  color: ${(p) => p.theme.colors.accentText};
   font-size: 12px;
   font-weight: 700;
   display: inline-flex;
