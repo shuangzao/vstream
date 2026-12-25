@@ -9,10 +9,18 @@ export const globalStyles = (theme: AppTheme) => css`
     margin: 0;
     padding: 0;
   }
+  html {
+    color-scheme: ${theme.mode};
+    scroll-behavior: smooth;
+  }
   body {
     background: ${theme.colors.bg};
     color: ${theme.colors.text};
     font-family: ${theme.typography.fontFamily};
+    transition:
+      background ${theme.transition},
+      color ${theme.transition};
+    -webkit-font-smoothing: antialiased;
   }
   a {
     color: inherit;
@@ -24,14 +32,35 @@ export const globalStyles = (theme: AppTheme) => css`
   select {
     font: inherit;
   }
+  ::selection {
+    background: ${theme.colors.accentSoft};
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: ${theme.colors.borderStrong};
+    border-radius: 999px;
+    border: 2px solid ${theme.colors.bg};
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
   :focus-visible {
     outline: 2px solid ${theme.colors.accent};
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
-    * {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
       transition: none !important;
-      animation: none !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
     }
   }
 `;

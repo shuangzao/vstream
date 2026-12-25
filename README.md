@@ -18,7 +18,15 @@ Components), TypeScript strict, Emotion CSS, React Aria Components, dan Supabase
   masuk, keluar, lupa kata sandi, refresh sesi via proxy, halaman terlindungi.
 - Komponen interaktif berbasis React Aria Components (Button, TextField, Select,
   SearchField, Menu, Dialog/Modal, Tooltip, Tabs, Checkbox, Switch) dengan styling
-  Emotion: label, fokus terlihat, dan navigasi keyboard bawaan.
+  Emotion: label, fokus terlihat, dan navigasi keyboard bawaan. Komponen reusable
+  terpisah per grup di `src/shared/components/ui/` (Button, Input, Select, Overlay,
+  Controls, Tabs/chip filter, Feedback, LoadingBar, Surface) dengan barrel `index.ts`.
+- Loading indicator bar global di atas halaman saat navigasi/fetch, skeleton shimmer
+  per route (beranda, kategori, pencarian, tonton, dashboard, admin), chip filter dan
+  input berikon dengan tombol hapus/tampil kata sandi, kartu video hover terangkat.
+- Tema terang/gelap: token kontras bertingkat, toggle animasi matahari/bulan, pilihan
+  tersimpan di localStorage, default mengikuti `prefers-color-scheme`, tanpa flash tema
+  salah (script pre-hydration).
 - Dashboard kreator: ringkasan penayangan/video/pelanggan, unggah video + thumbnail ke
   Supabase Storage, kelola video (edit, visibilitas, hapus), playlist, riwayat,
   notifikasi, pengaturan profil.

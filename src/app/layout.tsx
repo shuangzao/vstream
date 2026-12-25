@@ -7,10 +7,18 @@ export const metadata: Metadata = {
   title: { default: "VStream", template: "%s - VStream" },
   description: "VStream - platform berbagi dan streaming video",
 };
+/**
+ * Script pre-hydration: tentukan tema dari pilihan tersimpan atau
+ * prefers-color-scheme sebelum cat pertama, supaya tidak ada flash tema salah.
+ */
+const themeInitScript = `(function(){try{var t=localStorage.getItem("vstream-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";}var d=document.documentElement;d.dataset.theme=t;d.style.colorScheme=t;d.style.background=t==="light"?"#fbfbfc":"#0d0d11";}catch(e){}})();`;
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const profile = await getCurrentProfile();
   return (
-    <html lang="id">
+    <html lang="id" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>
         <Providers>
           <AppShell

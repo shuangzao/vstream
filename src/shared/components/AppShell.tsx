@@ -72,7 +72,9 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
               aria-label="Ganti tema"
               style={{ padding: 9, borderRadius: "50%" }}
             >
-              {mode === "dark" ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />}
+              <ThemeIcon key={mode}>
+                {mode === "dark" ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />}
+              </ThemeIcon>
             </Button>
           </Tooltip>
           {user ? (
@@ -114,23 +116,26 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
         <Main>{children}</Main>
       </Body>
       <MobileNav aria-label="Navigasi seluler">
-        <MobileLink href="/">
+        <MobileLink href="/" active={pathname === "/"}>
           <Home size={22} aria-hidden />
           Beranda
         </MobileLink>
-        <MobileLink href="/search">
+        <MobileLink href="/search" active={pathname === "/search"}>
           <Search size={22} aria-hidden />
           Cari
         </MobileLink>
-        <MobileLink href="/upload">
+        <MobileLink href="/upload" active={pathname === "/upload"}>
           <Plus size={22} aria-hidden />
           Unggah
         </MobileLink>
-        <MobileLink href="/dashboard/playlists">
+        <MobileLink href="/dashboard/playlists" active={pathname === "/dashboard/playlists"}>
           <ListVideo size={22} aria-hidden />
           Playlist
         </MobileLink>
-        <MobileLink href={user ? "/dashboard" : "/login"}>
+        <MobileLink
+          href={user ? "/dashboard" : "/login"}
+          active={pathname === "/dashboard" || pathname === "/login"}
+        >
           <User size={22} aria-hidden />
           {user ? "Saya" : "Masuk"}
         </MobileLink>
@@ -149,8 +154,13 @@ const Header = styled.header`
   align-items: center;
   gap: 20px;
   padding: 10px 20px;
-  background: ${(p) => p.theme.colors.bg};
+  background: ${(p) => p.theme.colors.headerBg};
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
   border-bottom: 1px solid ${(p) => p.theme.colors.border};
+  transition:
+    background ${(p) => p.theme.transition},
+    border-color ${(p) => p.theme.transition};
 `;
 const Logo = styled(Link)`
   display: inline-flex;
@@ -159,6 +169,10 @@ const Logo = styled(Link)`
   font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.4px;
+  transition: opacity ${(p) => p.theme.transition};
+  &:hover {
+    opacity: 0.85;
+  }
 `;
 const LogoMark = styled.span`
   display: inline-flex;
@@ -167,8 +181,13 @@ const LogoMark = styled.span`
   width: 34px;
   height: 26px;
   border-radius: 8px;
-  background: ${(p) => p.theme.colors.accent};
+  background: linear-gradient(
+    135deg,
+    ${(p) => p.theme.colors.accent},
+    ${(p) => p.theme.colors.accentHover}
+  );
   color: #fff;
+  box-shadow: ${(p) => p.theme.shadowSm};
 `;
 const SearchForm = styled.form`
   flex: 1;
@@ -190,8 +209,25 @@ const IconLink = styled(Link)`
   display: inline-flex;
   padding: 9px;
   border-radius: 50%;
+  transition:
+    background ${(p) => p.theme.transition},
+    transform ${(p) => p.theme.transition};
   &:hover {
-    background: ${(p) => p.theme.colors.surface2};
+    background: ${(p) => p.theme.colors.surfaceHover};
+    transform: translateY(-1px);
+  }
+  &:active {
+    transform: scale(0.94);
+  }
+`;
+const ThemeIcon = styled.span`
+  display: inline-flex;
+  animation: vstream-theme-spin 420ms cubic-bezier(0.2, 0, 0, 1);
+  @keyframes vstream-theme-spin {
+    from {
+      transform: rotate(-120deg) scale(0.6);
+      opacity: 0;
+    }
   }
 `;
 const Body = styled.div`
@@ -212,16 +248,41 @@ const Sidebar = styled.nav`
   }
 `;
 const SideLink = styled(Link)<{ active?: boolean }>`
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 11px 14px;
   border-radius: 12px;
   font-size: 15px;
-  background: ${(p) => (p.active ? p.theme.colors.surface2 : "transparent")};
+  background: ${(p) => (p.active ? p.theme.colors.accentSoft : "transparent")};
+  color: ${(p) => (p.active ? p.theme.colors.accent : p.theme.colors.text)};
   font-weight: ${(p) => (p.active ? 600 : 400)};
+  transition:
+    background ${(p) => p.theme.transition},
+    color ${(p) => p.theme.transition},
+    transform ${(p) => p.theme.transition};
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 3px;
+    border-radius: 3px;
+    background: ${(p) => p.theme.colors.accent};
+    opacity: ${(p) => (p.active ? 1 : 0)};
+    transform: scaleY(${(p) => (p.active ? 1 : 0.4)});
+    transition:
+      opacity ${(p) => p.theme.transition},
+      transform ${(p) => p.theme.transition};
+  }
   &:hover {
-    background: ${(p) => p.theme.colors.surface2};
+    background: ${(p) => (p.active ? p.theme.colors.accentSoft : p.theme.colors.surfaceHover)};
+    transform: translateX(2px);
+  }
+  &:active {
+    transform: scale(0.98);
   }
 `;
 const Main = styled.main`
@@ -244,16 +305,28 @@ const MobileNav = styled.nav`
     right: 0;
     bottom: 0;
     z-index: 50;
-    background: ${(p) => p.theme.colors.bg};
+    background: ${(p) => p.theme.colors.headerBg};
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
     border-top: 1px solid ${(p) => p.theme.colors.border};
     padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
   }
 `;
-const MobileLink = styled(Link)`
+const MobileLink = styled(Link)<{ active?: boolean }>`
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
+  padding: 4px 0;
+  border-radius: 12px;
   font-size: 11px;
+  font-weight: ${(p) => (p.active ? 600 : 400)};
+  color: ${(p) => (p.active ? p.theme.colors.accent : p.theme.colors.muted)};
+  transition:
+    color ${(p) => p.theme.transition},
+    transform ${(p) => p.theme.transition};
+  &:active {
+    transform: scale(0.92);
+  }
 `;
