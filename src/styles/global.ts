@@ -33,6 +33,16 @@ export const globalStyles = (theme: AppTheme) => css`
     padding: 0;
     max-width: 100%;
     overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea,
+  label {
+    -webkit-tap-highlight-color: transparent;
   }
   html {
     scroll-behavior: smooth;
