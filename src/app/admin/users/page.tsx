@@ -7,9 +7,9 @@ import {
   Card,
   EmptyState,
   Muted,
-  PageTitle,
   Select,
 } from "@/shared/components/ui";
+import { PageHeader } from "@/shared/components/PageHeader";
 export default async function Page() {
   const supabase = await createClient();
   const { data } = supabase
@@ -21,7 +21,10 @@ export default async function Page() {
     : { data: [] };
   return (
     <>
-      <PageTitle>Pengguna</PageTitle>
+      <PageHeader
+        title="Pengguna"
+        crumbs={[{ label: "Admin", href: "/admin" }, { label: "Pengguna" }]}
+      />
       {(data ?? []).length === 0 ? <EmptyState title="Belum ada pengguna" /> : null}
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {(data ?? []).map((u) => (

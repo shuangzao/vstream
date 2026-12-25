@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { createClient } from "@/infrastructure/supabase/server";
 import { adminDeleteVideoAction } from "@/modules/moderation/application/admin-actions";
-import { Badge, Button, Card, EmptyState, Muted, PageTitle } from "@/shared/components/ui";
+import { Badge, Button, Card, EmptyState, Muted } from "@/shared/components/ui";
 import { formatViews } from "@/lib/format";
+import { PageHeader } from "@/shared/components/PageHeader";
 export default async function Page() {
   const supabase = await createClient();
   const { data } = supabase
@@ -14,7 +15,7 @@ export default async function Page() {
     : { data: [] };
   return (
     <>
-      <PageTitle>Video</PageTitle>
+      <PageHeader title="Video" crumbs={[{ label: "Admin", href: "/admin" }, { label: "Video" }]} />
       {(data ?? []).length === 0 ? <EmptyState title="Belum ada video" /> : null}
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {(data ?? []).map((v) => (

@@ -8,6 +8,8 @@ export const globalStyles = (theme: AppTheme) => css`
   body {
     margin: 0;
     padding: 0;
+    max-width: 100%;
+    overflow-x: clip;
   }
   html {
     color-scheme: ${theme.mode};

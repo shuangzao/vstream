@@ -8,6 +8,7 @@ import {
   Clock,
   Compass,
   Flame,
+  History,
   Home,
   LayoutDashboard,
   ListVideo,
@@ -16,11 +17,14 @@ import {
   Play,
   Plus,
   Search,
+  Settings,
   Shield,
   Sun,
   User,
+  Video,
 } from "lucide-react";
-import { Avatar, Button, GhostLink, LinkButton, SearchInput, Tooltip } from "./ui";
+import { logoutAction } from "@/modules/auth/application/auth-actions";
+import { Avatar, Button, Dropdown, GhostLink, LinkButton, SearchInput, Tooltip } from "./ui";
 import { useThemeMode } from "@/app/providers";
 export interface ShellUser {
   displayName: string;
@@ -34,16 +38,67 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
   const [q, setQ] = useState("");
   function submit(e: FormEvent) {
     e.preventDefault();
-    router.push(`/search?q=${encodeURIComponent(q.trim())}`);
+    const term = q.trim();
+    if (term) {
+      try {
+        const prev = JSON.parse(localStorage.getItem("vstream-search-history") ?? "[]") as string[];
+        const next = [term, ...prev.filter((t) => t !== term)].slice(0, 6);
+        localStorage.setItem("vstream-search-history", JSON.stringify(next));
+      } catch {
+        /* abaikan */
+      }
+    }
+    router.push(`/search?q=${encodeURIComponent(term)}`);
   }
-  const nav = [
-    { href: "/", label: "Beranda", icon: Home },
-    { href: "/search?sort=trending", label: "Trending", icon: Flame },
-    { href: "/search?sort=latest", label: "Terbaru", icon: Clock },
-    { href: "/category", label: "Kategori", icon: Compass },
-    { href: "/dashboard/playlists", label: "Playlist", icon: ListVideo },
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  const exploreNav = [
+    { href: "/", label: "Beranda", icon: Home, match: (p: string) => p === "/" },
+    {
+      href: "/category",
+      label: "Kategori",
+      icon: Compass,
+      match: (p: string) => p.startsWith("/category"),
+    },
+    {
+      href: "/search?sort=trending",
+      label: "Trending",
+      icon: Flame,
+      match: (p: string) => p === "/search",
+    },
   ];
+  const myNav = [
+    {
+      href: "/dashboard",
+      label: "Dasbor",
+      icon: LayoutDashboard,
+      match: (p: string) => p === "/dashboard",
+    },
+    { href: "/videos", label: "Video saya", icon: Video, match: (p: string) => p === "/videos" },
+    {
+      href: "/dashboard/playlists",
+      label: "Playlist",
+      icon: ListVideo,
+      match: (p: string) => p === "/dashboard/playlists",
+    },
+    {
+      href: "/dashboard/history",
+      label: "Riwayat",
+      icon: History,
+      match: (p: string) => p === "/dashboard/history",
+    },
+    {
+      href: "/dashboard/notifications",
+      label: "Notifikasi",
+      icon: Bell,
+      match: (p: string) => p === "/dashboard/notifications",
+    },
+    {
+      href: "/settings",
+      label: "Pengaturan",
+      icon: Settings,
+      match: (p: string) => p === "/settings",
+    },
+  ];
+  const recentNav = [{ href: "/search?sort=latest", label: "Terbaru", icon: Clock }];
   return (
     <Shell>
       <Header>
@@ -65,6 +120,9 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
           </Button>
         </SearchForm>
         <HeaderActions>
+          <MobileSearchLink href="/search" aria-label="Cari">
+            <Search size={20} aria-hidden />
+          </MobileSearchLink>
           <Tooltip content={mode === "dark" ? "Tema terang" : "Tema gelap"}>
             <Button
               variant="ghost"
@@ -84,11 +142,21 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
               </IconLink>
               <LinkButton href="/upload">
                 <Plus size={18} aria-hidden />
-                Unggah
+                <UploadLabel>Unggah</UploadLabel>
               </LinkButton>
-              <Link href="/dashboard" aria-label="Profil">
-                <Avatar name={user.displayName} src={user.avatarUrl} size={36} />
-              </Link>
+              <Dropdown
+                label={<Avatar name={user.displayName} src={user.avatarUrl} size={36} />}
+                items={[
+                  { id: "dashboard", label: "Dasbor", onAction: () => router.push("/dashboard") },
+                  { id: "videos", label: "Video saya", onAction: () => router.push("/videos") },
+                  {
+                    id: "settings",
+                    label: "Pengaturan",
+                    onAction: () => router.push("/settings"),
+                  },
+                  { id: "logout", label: "Keluar", onAction: () => void logoutAction() },
+                ]}
+              />
             </>
           ) : (
             <GhostLink href="/login">
@@ -100,12 +168,43 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
       </Header>
       <Body>
         <Sidebar aria-label="Navigasi utama">
-          {nav.map((item) => (
-            <SideLink key={item.href} href={item.href} active={pathname === item.href}>
+          <SideHeading>Jelajahi</SideHeading>
+          {exploreNav.map((item) => (
+            <SideLink
+              key={item.href}
+              href={item.href}
+              active={item.match(pathname)}
+              aria-current={item.match(pathname) ? "page" : undefined}
+            >
               <item.icon size={20} aria-hidden />
               {item.label}
             </SideLink>
           ))}
+          {recentNav.map((item) => (
+            <SideLink key={item.href} href={item.href}>
+              <item.icon size={20} aria-hidden />
+              {item.label}
+            </SideLink>
+          ))}
+          <SideHeading>Kamu</SideHeading>
+          {user ? (
+            myNav.map((item) => (
+              <SideLink
+                key={item.href}
+                href={item.href}
+                active={item.match(pathname)}
+                aria-current={item.match(pathname) ? "page" : undefined}
+              >
+                <item.icon size={20} aria-hidden />
+                {item.label}
+              </SideLink>
+            ))
+          ) : (
+            <SideLink href="/login?next=/dashboard">
+              <LogIn size={20} aria-hidden />
+              Masuk untuk Dasbor
+            </SideLink>
+          )}
           {user && (user.role === "admin" || user.role === "moderator") ? (
             <SideLink href="/admin" active={pathname.startsWith("/admin")}>
               <Shield size={20} aria-hidden />
@@ -120,9 +219,9 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
           <Home size={22} aria-hidden />
           Beranda
         </MobileLink>
-        <MobileLink href="/search" active={pathname === "/search"}>
-          <Search size={22} aria-hidden />
-          Cari
+        <MobileLink href="/category" active={pathname.startsWith("/category")}>
+          <Compass size={22} aria-hidden />
+          Kategori
         </MobileLink>
         <MobileLink href="/upload" active={pathname === "/upload"}>
           <Plus size={22} aria-hidden />
@@ -133,7 +232,7 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
           Playlist
         </MobileLink>
         <MobileLink
-          href={user ? "/dashboard" : "/login"}
+          href={user ? "/dashboard" : "/login?next=/dashboard"}
           active={pathname === "/dashboard" || pathname === "/login"}
         >
           <User size={22} aria-hidden />
@@ -145,6 +244,8 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
 }
 const Shell = styled.div`
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
 `;
 const Header = styled.header`
   position: sticky;
@@ -152,8 +253,14 @@ const Header = styled.header`
   z-index: 50;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
   padding: 10px 20px;
+  max-width: 100%;
+  min-width: 0;
+  @media (max-width: 700px) {
+    gap: 8px;
+    padding: 8px 12px;
+  }
   background: ${(p) => p.theme.colors.headerBg};
   backdrop-filter: blur(14px) saturate(1.4);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
@@ -164,6 +271,8 @@ const Header = styled.header`
 `;
 const Logo = styled(Link)`
   display: inline-flex;
+  flex: none;
+  min-width: 0;
   align-items: center;
   gap: 9px;
   font-size: 21px;
@@ -190,11 +299,19 @@ const LogoMark = styled.span`
   box-shadow: ${(p) => p.theme.shadowSm};
 `;
 const SearchForm = styled.form`
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   max-width: 640px;
   margin: 0 auto;
   display: flex;
   gap: 8px;
+  > *:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  > button {
+    flex: none;
+  }
   @media (max-width: 700px) {
     display: none;
   }
@@ -202,8 +319,27 @@ const SearchForm = styled.form`
 const HeaderActions = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   margin-left: auto;
+  flex: none;
+  min-width: 0;
+  @media (max-width: 700px) {
+    gap: 4px;
+  }
+`;
+const MobileSearchLink = styled(Link)`
+  display: none;
+  @media (max-width: 700px) {
+    display: inline-flex;
+    padding: 9px;
+    border-radius: 50%;
+    flex: none;
+  }
+`;
+const UploadLabel = styled.span`
+  @media (max-width: 820px) {
+    display: none;
+  }
 `;
 const IconLink = styled(Link)`
   display: inline-flex;
@@ -233,6 +369,8 @@ const ThemeIcon = styled.span`
 const Body = styled.div`
   display: flex;
   align-items: flex-start;
+  max-width: 100%;
+  min-width: 0;
 `;
 const Sidebar = styled.nav`
   position: sticky;
@@ -245,6 +383,17 @@ const Sidebar = styled.nav`
   gap: 4px;
   @media (max-width: 900px) {
     display: none;
+  }
+`;
+const SideHeading = styled.div`
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: ${(p) => p.theme.colors.muted};
+  padding: 14px 14px 6px;
+  &:first-of-type {
+    padding-top: 2px;
   }
 `;
 const SideLink = styled(Link)<{ active?: boolean }>`
@@ -318,7 +467,9 @@ const MobileLink = styled(Link)<{ active?: boolean }>`
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  padding: 4px 0;
+  padding: 6px 0;
+  min-height: 52px;
+  justify-content: center;
   border-radius: 12px;
   font-size: 11px;
   font-weight: ${(p) => (p.active ? 600 : 400)};

@@ -1,16 +1,8 @@
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/infrastructure/supabase/server";
 import { updateProfileAction } from "@/modules/user/application/profile-actions";
-import {
-  Avatar,
-  Button,
-  Card,
-  Input,
-  Label,
-  Muted,
-  PageTitle,
-  Textarea,
-} from "@/shared/components/ui";
+import { Avatar, Button, Card, Input, Label, Muted, Textarea } from "@/shared/components/ui";
+import { PageHeader } from "@/shared/components/PageHeader";
 export default async function Page({
   searchParams,
 }: {
@@ -21,7 +13,10 @@ export default async function Page({
   const sp = await searchParams;
   return (
     <div style={{ maxWidth: 640, margin: "0 auto" }}>
-      <PageTitle>Pengaturan profil</PageTitle>
+      <PageHeader
+        title="Pengaturan profil"
+        crumbs={[{ label: "Dasbor", href: "/dashboard" }, { label: "Pengaturan" }]}
+      />
       {sp.saved ? <Muted>Profil tersimpan.</Muted> : null}
       {sp.error ? <Muted>Data tidak valid. Periksa lagi.</Muted> : null}
       <Card>

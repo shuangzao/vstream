@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient, getCurrentProfile } from "@/infrastructure/supabase/server";
-import { Card, EmptyState, Muted, PageTitle } from "@/shared/components/ui";
+import { Card, EmptyState, LinkButton, Muted, PageTitle } from "@/shared/components/ui";
 export default async function Page() {
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login?next=/dashboard/playlists");
@@ -23,7 +23,9 @@ export default async function Page() {
         <EmptyState
           title="Belum ada playlist"
           description="Simpan video dari halaman tonton untuk membuat playlist."
-        />
+        >
+          <LinkButton href="/">Jelajahi video</LinkButton>
+        </EmptyState>
       ) : null}
       <div
         style={{

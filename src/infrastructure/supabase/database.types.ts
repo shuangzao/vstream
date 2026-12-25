@@ -144,7 +144,7 @@ export interface Database {
           watched_at: string;
           progress_seconds: number;
         },
-        { user_id: string; video_id: string; progress_seconds?: number },
+        { user_id: string; video_id: string; progress_seconds?: number; watched_at?: string },
         { watched_at?: string; progress_seconds?: number }
       >;
       subscriptions: T<

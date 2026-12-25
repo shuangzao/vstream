@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient, getCurrentProfile } from "@/infrastructure/supabase/server";
-import { EmptyState, Muted, PageTitle } from "@/shared/components/ui";
+import { EmptyState, LinkButton, Muted, PageTitle } from "@/shared/components/ui";
 import { formatDate } from "@/lib/format";
 export default async function Page() {
   const profile = await getCurrentProfile();
@@ -24,7 +24,12 @@ export default async function Page() {
     <>
       <PageTitle>Riwayat tontonan</PageTitle>
       {rows.length === 0 ? (
-        <EmptyState title="Riwayat kosong" />
+        <EmptyState
+          title="Riwayat kosong"
+          description="Video yang kamu tonton akan muncul di sini."
+        >
+          <LinkButton href="/">Mulai menonton</LinkButton>
+        </EmptyState>
       ) : (
         rows.map((r) => (
           <p key={r.video_id}>

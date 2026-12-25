@@ -4,16 +4,9 @@ import { createClient, getCurrentProfile } from "@/infrastructure/supabase/serve
 import { logoutAction } from "@/modules/auth/application/auth-actions";
 import { videoRepository } from "@/modules/video/infrastructure/supabase-video-repository";
 import { VideoCard, VideoGrid } from "@/modules/video/presentation/VideoCard";
-import {
-  Button,
-  Card,
-  EmptyState,
-  LinkButton,
-  Muted,
-  PageTitle,
-  SectionTitle,
-} from "@/shared/components/ui";
+import { Button, Card, EmptyState, LinkButton, Muted, SectionTitle } from "@/shared/components/ui";
 import { formatViews } from "@/lib/format";
+import { PageHeader } from "@/shared/components/PageHeader";
 export default async function Page() {
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login?next=/dashboard");
@@ -38,7 +31,7 @@ export default async function Page() {
   const totalViews = videos.reduce((sum, v) => sum + v.viewsCount, 0);
   return (
     <>
-      <PageTitle>Dashboard</PageTitle>
+      <PageHeader title="Dasbor" crumbs={[{ label: "Beranda", href: "/" }, { label: "Dasbor" }]} />
       <Muted>
         Halo, {profile.display_name} (@{profile.username}) - peran: {profile.role}
       </Muted>

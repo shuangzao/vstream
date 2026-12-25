@@ -1,6 +1,7 @@
 import { createClient } from "@/infrastructure/supabase/server";
 import { createCategoryAction } from "@/modules/moderation/application/admin-actions";
-import { Button, Card, Input, Label, Muted, PageTitle, SectionTitle } from "@/shared/components/ui";
+import { Button, Card, Input, Label, Muted, SectionTitle } from "@/shared/components/ui";
+import { PageHeader } from "@/shared/components/PageHeader";
 export default async function Page() {
   const supabase = await createClient();
   const counts = { users: 0, videos: 0, reports: 0, comments: 0 };
@@ -18,7 +19,7 @@ export default async function Page() {
   }
   return (
     <>
-      <PageTitle>Admin</PageTitle>
+      <PageHeader title="Admin" crumbs={[{ label: "Beranda", href: "/" }, { label: "Admin" }]} />
       <div
         style={{
           display: "grid",

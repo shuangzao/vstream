@@ -27,7 +27,8 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
   if (!supabase) return { error: "Supabase belum dikonfigurasi. Isi .env.local dulu." };
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: "Gagal masuk. Periksa email dan kata sandi." };
-  redirect(String(formData.get("next") || "/dashboard"));
+  const next = String(formData.get("next") || "/dashboard");
+  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
 }
 export async function registerAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const parsed = registerSchema.safeParse({

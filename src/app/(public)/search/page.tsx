@@ -2,7 +2,16 @@ import { searchCreators } from "@/modules/user/infrastructure/supabase-user-repo
 import { listVideos } from "@/modules/video/application/list-videos";
 import { videoRepository } from "@/modules/video/infrastructure/supabase-video-repository";
 import { VideoCard, VideoGrid } from "@/modules/video/presentation/VideoCard";
-import { Avatar, EmptyState, PageTitle, SectionTitle, TabLink, Tabs } from "@/shared/components/ui";
+import {
+  Avatar,
+  EmptyState,
+  LinkButton,
+  PageTitle,
+  SectionTitle,
+  TabLink,
+  Tabs,
+} from "@/shared/components/ui";
+import { SearchHints } from "./SearchHints";
 export default async function Page({
   searchParams,
 }: {
@@ -37,7 +46,9 @@ export default async function Page({
         >
           Trending
         </TabLink>
+        {q || sort === "trending" ? <TabLink href="/search">Atur ulang filter</TabLink> : null}
       </Tabs>
+      {!q ? <SearchHints /> : null}
       {creators.length ? (
         <>
           <SectionTitle>Kreator</SectionTitle>
@@ -63,7 +74,13 @@ export default async function Page({
           ))}
         </VideoGrid>
       ) : (
-        <EmptyState title="Tidak ada hasil" description="Coba kata kunci lain." />
+        <EmptyState
+          title="Tidak ada hasil"
+          description="Coba kata kunci yang lebih umum, periksa ejaan, atau jelajahi kategori."
+        >
+          <LinkButton href="/category">Jelajahi kategori</LinkButton>
+          <LinkButton href="/search?sort=trending">Lihat trending</LinkButton>
+        </EmptyState>
       )}
       <div style={{ display: "flex", gap: 12, justifyContent: "center", marginTop: 32 }}>
         {page > 1 ? <TabLink href={`${base}&page=${page - 1}`}>Sebelumnya</TabLink> : null}

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { createClient } from "@/infrastructure/supabase/server";
 import { resolveReportAction } from "@/modules/moderation/application/admin-actions";
-import { Badge, Button, Card, EmptyState, Muted, PageTitle, Select } from "@/shared/components/ui";
+import { Badge, Button, Card, EmptyState, Muted, Select } from "@/shared/components/ui";
+import { PageHeader } from "@/shared/components/PageHeader";
 export default async function Page() {
   const supabase = await createClient();
   const { data } = supabase
@@ -13,7 +14,10 @@ export default async function Page() {
     : { data: [] };
   return (
     <>
-      <PageTitle>Laporan</PageTitle>
+      <PageHeader
+        title="Laporan"
+        crumbs={[{ label: "Admin", href: "/admin" }, { label: "Laporan" }]}
+      />
       {(data ?? []).length === 0 ? <EmptyState title="Tidak ada laporan" /> : null}
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {(data ?? []).map((r) => (

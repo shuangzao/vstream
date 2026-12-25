@@ -51,6 +51,9 @@ export function AuthForm({
     <Wrap>
       <Card>
         <PageTitle>{title}</PageTitle>
+        {mode === "login" && next ? (
+          <Muted>Masuk dulu untuk melanjutkan, kamu akan kembali ke halaman sebelumnya.</Muted>
+        ) : null}
         <form action={formAction}>
           {next ? <input type="hidden" name="next" value={next} /> : null}
           {mode === "register" ? (

@@ -4,6 +4,8 @@ import { videoRepository } from "@/modules/video/infrastructure/supabase-video-r
 import { VideoCard } from "@/modules/video/presentation/VideoCard";
 import { VideoPlayer } from "@/modules/video/presentation/VideoPlayer";
 import { WatchInteractions } from "@/modules/video/presentation/WatchInteractions";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { Avatar, Badge, Muted } from "@/shared/components/ui";
 import { formatDate, formatViews } from "@/lib/format";
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -19,7 +21,34 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       className="watch-layout"
     >
       <div>
-        <VideoPlayer src={video.playbackUrl} poster={video.thumbnailUrl} title={video.title} />
+        <nav
+          aria-label="Breadcrumb"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 4,
+            fontSize: 13,
+            marginBottom: 10,
+            flexWrap: "wrap",
+          }}
+        >
+          <Link href="/">Beranda</Link>
+          <ChevronRight size={14} aria-hidden />
+          {video.categoryName ? (
+            <>
+              <Link href="/category">{video.categoryName}</Link>
+              <ChevronRight size={14} aria-hidden />
+            </>
+          ) : null}
+          <span aria-current="page">Tonton</span>
+        </nav>
+        <VideoPlayer
+          src={video.playbackUrl}
+          poster={video.thumbnailUrl}
+          title={video.title}
+          videoId={video.id}
+          nextVideoId={related[0]?.id ?? null}
+        />
         <h1 style={{ fontSize: 22, margin: "16px 0 8px" }}>{video.title}</h1>
         <Muted>
           {formatViews(video.viewsCount + 1)} x ditonton - {formatDate(video.createdAt)}
