@@ -10,11 +10,11 @@ export const spacing = {
 } as const;
 export const layout = {
   /** Gutter halaman: mobile / tablet / desktop. */
-  gutterMobile: "16px",
-  gutterTablet: "24px",
-  gutterDesktop: "32px",
+  gutterMobile: "12px",
+  gutterTablet: "16px",
+  gutterDesktop: "24px",
   /** Lebar maksimum per jenis halaman. */
-  contentWide: "1600px",
+  contentWide: "100%",
   contentForm: "640px",
   contentText: "760px",
   /** Jarak vertikal antar section. */

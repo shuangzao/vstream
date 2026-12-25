@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { isSupabaseConfigured } from "@/config/env";
+import { createClient, getCurrentUser } from "@/infrastructure/supabase/server";
 import { listCategories } from "@/modules/category/infrastructure/supabase-category-repository";
 import { listPopularCreators } from "@/modules/user/infrastructure/supabase-user-repository";
 import { listVideos } from "@/modules/video/application/list-videos";
@@ -13,6 +15,20 @@ import {
   Tabs,
 } from "@/shared/components/ui";
 export default async function HomePage() {
+  const user = await getCurrentUser();
+  const supabase = await createClient();
+  let forYou: Awaited<ReturnType<typeof listVideos>> = [];
+  if (user && supabase) {
+    const { data: subs } = await supabase
+      .from("subscriptions")
+      .select("creator_id")
+      .eq("subscriber_id", user.id);
+    const creatorIds = new Set((subs ?? []).map((s) => s.creator_id));
+    if (creatorIds.size) {
+      const pool = await listVideos(videoRepository, { sort: "latest", limit: 48 });
+      forYou = pool.filter((v) => creatorIds.has(v.userId)).slice(0, 12);
+    }
+  }
   const [categories, trending, latest, creators] = await Promise.all([
     listCategories(),
     listVideos(videoRepository, { sort: "trending", limit: 8 }),
@@ -49,10 +65,20 @@ export default async function HomePage() {
         </EmptyState>
       ) : (
         <>
+          {forYou.length ? (
+            <>
+              <SectionTitle>Untuk kamu</SectionTitle>
+              <VideoGrid className="vs-bleed">
+                {forYou.map((v) => (
+                  <VideoCard key={v.id} video={v} />
+                ))}
+              </VideoGrid>
+            </>
+          ) : null}
           {trending.length ? (
             <>
               <SectionTitle>Trending</SectionTitle>
-              <VideoGrid>
+              <VideoGrid className="vs-bleed">
                 {trending.map((v) => (
                   <VideoCard key={v.id} video={v} />
                 ))}
@@ -60,7 +86,7 @@ export default async function HomePage() {
             </>
           ) : null}
           <SectionTitle>Terbaru</SectionTitle>
-          <VideoGrid>
+          <VideoGrid className="vs-bleed">
             {latest.map((v) => (
               <VideoCard key={v.id} video={v} />
             ))}
@@ -70,8 +96,9 @@ export default async function HomePage() {
               <SectionTitle>Kreator</SectionTitle>
               <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
                 {creators.map((c) => (
-                  <div
+                  <Link
                     key={c.id}
+                    href={`/channel/${c.username}`}
                     style={{
                       display: "flex",
                       flexDirection: "column",
@@ -81,7 +108,8 @@ export default async function HomePage() {
                   >
                     <Avatar name={c.display_name} src={c.avatar_url} size={64} />
                     <span>{c.display_name}</span>
-                  </div>
+                    <small>@{c.username}</small>
+                  </Link>
                 ))}
               </div>
             </>

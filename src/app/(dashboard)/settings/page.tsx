@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
-import { getCurrentProfile } from "@/infrastructure/supabase/server";
+import { getCurrentProfile, getCurrentUser } from "@/infrastructure/supabase/server";
 import { updateProfileAction } from "@/modules/user/application/profile-actions";
 import { Avatar, Button, Card, Input, Label, Muted, Textarea } from "@/shared/components/ui";
 import { PageHeader } from "@/shared/components/PageHeader";
+import { AvatarUpload } from "@/modules/user/presentation/AvatarUpload";
+import { SettingsExtras } from "@/modules/user/presentation/SettingsExtras";
 export default async function Page({
   searchParams,
 }: {
@@ -11,6 +13,7 @@ export default async function Page({
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login?next=/settings");
   const sp = await searchParams;
+  const user = await getCurrentUser();
   return (
     <div style={{ maxWidth: 640, margin: "0 auto" }}>
       <PageHeader
@@ -21,6 +24,7 @@ export default async function Page({
       {sp.error ? <Muted>Data tidak valid. Periksa lagi.</Muted> : null}
       <Card>
         <Avatar name={profile.display_name} src={profile.avatar_url} size={72} />
+        <AvatarUpload userId={profile.id} />
         <form action={updateProfileAction}>
           <Label>Nama tampilan</Label>
           <Input name="displayName" defaultValue={profile.display_name} required />
@@ -39,6 +43,9 @@ export default async function Page({
           </Button>
         </form>
       </Card>
+      <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 16 }}>
+        <SettingsExtras email={user?.email ?? ""} />
+      </div>
     </div>
   );
 }

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { createClient } from "@/infrastructure/supabase/server";
 import { adminDeleteVideoAction } from "@/modules/moderation/application/admin-actions";
-import { Badge, Button, Card, EmptyState, Muted } from "@/shared/components/ui";
+import { Badge, Card, EmptyState, Muted } from "@/shared/components/ui";
 import { formatViews } from "@/lib/format";
+import { ConfirmSubmit } from "@/shared/components/ConfirmSubmit";
 import { PageHeader } from "@/shared/components/PageHeader";
 export default async function Page() {
   const supabase = await createClient();
@@ -28,12 +29,14 @@ export default async function Page() {
               <Badge>{v.processing_status}</Badge>
               <Muted>{formatViews(v.views_count)} x ditonton</Muted>
             </div>
-            <form action={adminDeleteVideoAction}>
-              <input type="hidden" name="id" value={v.id} />
-              <Button variant="danger" type="submit">
-                Hapus (moderasi)
-              </Button>
-            </form>
+            <ConfirmSubmit
+              title="Hapus video (moderasi)?"
+              description={`Video "${v.title}" akan dihapus permanen oleh moderator.`}
+              action={adminDeleteVideoAction}
+              hidden={{ id: v.id }}
+            >
+              Hapus (moderasi)
+            </ConfirmSubmit>
           </Card>
         ))}
       </div>

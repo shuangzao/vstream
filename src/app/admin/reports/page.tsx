@@ -32,6 +32,8 @@ export default async function Page() {
                 <Link href={`/watch/${r.video_id}`}>Lihat video terlapor</Link>
               </p>
             ) : null}
+            {r.comment_id ? <Muted>Komentar terlapor (id {r.comment_id})</Muted> : null}
+            <Muted>Dilaporkan {new Date(r.created_at).toLocaleString("id-ID")}</Muted>
             <form action={resolveReportAction} style={{ display: "flex", gap: 8 }}>
               <input type="hidden" name="id" value={r.id} />
               <Select

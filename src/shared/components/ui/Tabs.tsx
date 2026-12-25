@@ -17,7 +17,13 @@ export const Tabs = styled.nav`
   gap: 8px;
   flex-wrap: nowrap;
   overflow-x: auto;
-  padding: 4px 2px 12px;
+  padding: 4px ${(p) => p.theme.layout.gutterDesktop} 12px;
+  @media (max-width: 1100px) {
+    padding-inline: ${(p) => p.theme.layout.gutterTablet};
+  }
+  @media (max-width: 700px) {
+    padding-inline: ${(p) => p.theme.layout.gutterMobile};
+  }
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   &::-webkit-scrollbar {

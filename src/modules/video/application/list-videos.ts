@@ -6,6 +6,8 @@ export const listVideosInput = z.object({
   categorySlug: z.string().max(80).optional(),
   query: z.string().trim().max(100).optional(),
   sort: z.enum(["latest", "trending"]).default("latest"),
+  duration: z.enum(["short", "medium", "long"]).optional(),
+  uploaded: z.enum(["today", "week", "month", "year"]).optional(),
 });
 export async function listVideos(repo: VideoRepository, raw: unknown) {
   const input = listVideosInput.parse(raw ?? {});

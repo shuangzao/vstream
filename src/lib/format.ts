@@ -28,3 +28,20 @@ export function slugify(text: string): string {
       .slice(0, 80) || "video"
   );
 }
+
+/** Waktu relatif Indonesia: "baru saja", "5 menit lalu", "2 hari lalu". */
+export function formatRelative(iso: string, now: Date = new Date()): string {
+  const diff = Math.max(0, now.getTime() - new Date(iso).getTime());
+  const menit = Math.floor(diff / 60000);
+  if (menit < 1) return "baru saja";
+  if (menit < 60) return `${menit} menit lalu`;
+  const jam = Math.floor(menit / 60);
+  if (jam < 24) return `${jam} jam lalu`;
+  const hari = Math.floor(jam / 24);
+  if (hari < 7) return `${hari} hari lalu`;
+  const minggu = Math.floor(hari / 7);
+  if (minggu < 5) return `${minggu} minggu lalu`;
+  const bulan = Math.floor(hari / 30);
+  if (bulan < 12) return `${bulan} bulan lalu`;
+  return `${Math.floor(hari / 365)} tahun lalu`;
+}

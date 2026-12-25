@@ -614,6 +614,10 @@ const Stage = styled.div`
   aspect-ratio: 16 / 9;
   max-height: 82vh;
   width: 100%;
+  @media (max-width: 900px) {
+    border-radius: 0;
+    max-height: none;
+  }
   &:fullscreen {
     border-radius: 0;
     max-height: none;
@@ -855,4 +859,7 @@ const PlayerBox = styled.div`
   background: ${(p) => p.theme.colors.surface2};
   color: ${(p) => p.theme.colors.muted};
   border-radius: ${(p) => p.theme.radius.md};
+  @media (max-width: 900px) {
+    border-radius: 0;
+  }
 `;

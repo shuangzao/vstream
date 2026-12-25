@@ -3,6 +3,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient, getCurrentUser } from "@/infrastructure/supabase/server";
+import { deleteR2Object, isR2Configured } from "@/infrastructure/storage/r2";
+import { isOwnedStorageKey } from "@/infrastructure/storage/validate";
 const updateSchema = z.object({
   id: z.string().uuid(),
   title: z.string().trim().min(3).max(120),
@@ -41,7 +43,23 @@ export async function deleteVideoAction(formData: FormData) {
   if (!user) redirect("/login");
   const id = String(formData.get("id") ?? "");
   const supabase = await createClient();
-  if (supabase) await supabase.from("videos").delete().eq("id", id).eq("user_id", user.id);
+  if (supabase) {
+    const { data: video } = await supabase
+      .from("videos")
+      .select("storage_path")
+      .eq("id", id)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    await supabase.from("videos").delete().eq("id", id).eq("user_id", user.id);
+    const key = video?.storage_path;
+    if (key && isR2Configured && isOwnedStorageKey(key, user.id)) {
+      try {
+        await deleteR2Object(key);
+      } catch {
+        /* objek yatim dibersihkan manual; baris video sudah terhapus */
+      }
+    }
+  }
   revalidatePath("/videos");
   redirect("/videos");
 }

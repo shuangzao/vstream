@@ -29,6 +29,16 @@ export default async function Page() {
       : Promise.resolve({ data: [] }),
   ]);
   const totalViews = videos.reduce((sum, v) => sum + v.viewsCount, 0);
+  const commentCount = supabase
+    ? (
+        await supabase
+          .from("comments")
+          .select("id,videos!inner(user_id)", { count: "exact", head: true })
+          .eq("videos.user_id", profile.id)
+      ).count ?? 0
+    : 0;
+  const topVideos = [...videos].sort((a, b) => b.viewsCount - a.viewsCount).slice(0, 6);
+  const maxViews = Math.max(1, ...topVideos.map((v) => v.viewsCount));
   return (
     <>
       <PageHeader title="Dasbor" crumbs={[{ label: "Beranda", href: "/" }, { label: "Dasbor" }]} />
@@ -56,6 +66,10 @@ export default async function Page() {
           <strong style={{ fontSize: 28 }}>{subs.count ?? 0}</strong>
         </Card>
         <Card>
+          <Muted>Komentar masuk</Muted>
+          <strong style={{ fontSize: 28 }}>{commentCount}</strong>
+        </Card>
+        <Card>
           <Muted>Riwayat terakhir</Muted>
           <strong style={{ fontSize: 28 }}>{(history.data ?? []).length}</strong>
         </Card>
@@ -73,9 +87,62 @@ export default async function Page() {
           </Button>
         </form>
       </div>
-      <SectionTitle>Video saya</SectionTitle>
+      {topVideos.length ? (
+        <>
+          <SectionTitle>Penayangan per video</SectionTitle>
+          <Card>
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              {topVideos.map((v) => (
+                <div key={v.id}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      gap: 12,
+                      fontSize: 14,
+                    }}
+                  >
+                    <Link
+                      href={`/watch/${v.id}`}
+                      style={{
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {v.title}
+                    </Link>
+                    <strong>{formatViews(v.viewsCount)}</strong>
+                  </div>
+                  <div
+                    role="img"
+                    aria-label={`${v.title}: ${v.viewsCount} penayangan`}
+                    style={{
+                      height: 10,
+                      borderRadius: 999,
+                      background: "var(--vs-border)",
+                      marginTop: 6,
+                      overflow: "hidden",
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: `${Math.max(2, Math.round((v.viewsCount / maxViews) * 100))}%`,
+                        height: "100%",
+                        borderRadius: 999,
+                        background: "var(--vs-accent)",
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </>
+      ) : null}
+      <SectionTitle>Video terbaru saya</SectionTitle>
       {videos.length ? (
-        <VideoGrid>
+        <VideoGrid className="vs-bleed">
           {videos.map((v) => (
             <VideoCard key={v.id} video={v} />
           ))}

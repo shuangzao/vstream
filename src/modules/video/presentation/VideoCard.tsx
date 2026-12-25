@@ -94,6 +94,11 @@ const Thumb = styled.div`
   position: relative;
   aspect-ratio: 16 / 9;
   border-radius: 12px;
+  @media (max-width: 640px) {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
   overflow: hidden;
   background: ${(p) => p.theme.colors.thumbBg};
   border: 1px solid ${(p) => p.theme.colors.border};
@@ -139,6 +144,9 @@ const Meta = styled.div`
   display: flex;
   gap: 12px;
   margin-top: 12px;
+  @media (max-width: 640px) {
+    padding-inline: 12px;
+  }
 `;
 const MetaText = styled.div`
   flex: 1;
@@ -163,8 +171,15 @@ export const VideoGrid = styled.div`
   display: grid;
   gap: 32px 16px;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  width: 100%;
+  padding-inline: ${(p) => p.theme.layout.gutterDesktop};
+  @media (max-width: 1100px) {
+    padding-inline: ${(p) => p.theme.layout.gutterTablet};
+  }
   @media (max-width: 640px) {
     grid-template-columns: 1fr;
+    gap: 28px 0;
+    padding-inline: 0;
   }
 `;
 

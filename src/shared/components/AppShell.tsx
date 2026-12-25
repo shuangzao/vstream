@@ -331,7 +331,15 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
             </SideLink>
           ) : null}
         </Sidebar>
-        <Main>{children}</Main>
+        <Main>
+          {children}
+          <Footer>
+            <Link href="/about">Tentang</Link>
+            <Link href="/privacy">Kebijakan Privasi</Link>
+            <Link href="/terms">Syarat Layanan</Link>
+            <span>VStream</span>
+          </Footer>
+        </Main>
       </Body>
       <MobileNav aria-label="Navigasi seluler">
         <MobileLink href="/" active={pathname === "/"}>
@@ -730,20 +738,35 @@ const SideLink = styled(Link)<{ active?: boolean }>`
 const Main = styled.main`
   flex: 1;
   min-width: 0;
-  padding: ${(p) => p.theme.spacing.xl} ${(p) => p.theme.layout.gutterDesktop}
-    ${(p) => p.theme.spacing.xxxl};
-  max-width: ${(p) => p.theme.layout.contentWide};
-  margin: 0 auto;
   width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 ${(p) => p.theme.spacing.xxxl};
+  /* Wrapper full-bleed gaya YouTube: konten selebar layar, inset hanya
+     untuk teks/kontrol lewat margin anak langsung. Elemen .vs-bleed
+     (player, grid video) menyentuh tepi. :where menjaga margin
+     komponen sendiri (mis. form auth terpusat) tetap menang. */
+  > :where(:not(.vs-bleed)) {
+    margin-inline: ${(p) => p.theme.layout.gutterDesktop};
+  }
+  > :where(:first-child:not(.vs-bleed)) {
+    margin-top: ${(p) => p.theme.spacing.md};
+  }
+  > nav {
+    margin-inline: 0;
+  }
   @media (max-width: 1100px) {
-    padding: ${(p) => p.theme.spacing.lg} ${(p) => p.theme.layout.gutterTablet}
-      ${(p) => p.theme.spacing.xxl};
+    > :where(:not(.vs-bleed)) {
+      margin-inline: ${(p) => p.theme.layout.gutterTablet};
+    }
   }
   @media (max-width: 900px) {
     padding-bottom: 118px;
   }
   @media (max-width: 700px) {
-    padding: ${(p) => p.theme.spacing.md} ${(p) => p.theme.layout.gutterMobile} 118px;
+    > :where(:not(.vs-bleed)) {
+      margin-inline: ${(p) => p.theme.layout.gutterMobile};
+    }
   }
 `;
 const MobileNav = styled.nav`
@@ -792,5 +815,27 @@ const MobileLink = styled(Link)<{ active?: boolean }>`
     transform ${(p) => p.theme.spring};
   &:active {
     transform: scale(0.9);
+  }
+`;
+
+const Footer = styled.footer`
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin: 48px ${(p) => p.theme.layout.gutterDesktop} 0;
+  padding-top: 20px;
+  border-top: 1px solid ${(p) => p.theme.colors.border};
+  color: ${(p) => p.theme.colors.muted};
+  font-size: 13px;
+  a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  a:hover {
+    color: ${(p) => p.theme.colors.text};
+  }
+  @media (max-width: 700px) {
+    margin-inline: ${(p) => p.theme.layout.gutterMobile};
   }
 `;

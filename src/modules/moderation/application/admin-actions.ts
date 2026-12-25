@@ -78,3 +78,26 @@ export async function createCategoryAction(formData: FormData) {
   }
   redirect("/admin");
 }
+
+export async function updateCategoryAction(formData: FormData) {
+  const actor = await requireModerator();
+  if (actor.role !== "admin") redirect("/admin");
+  const supabase = await createClient();
+  const id = String(formData.get("id") ?? "");
+  const name = String(formData.get("name") ?? "").trim();
+  if (supabase && id && name) {
+    await supabase
+      .from("categories")
+      .update({ name, description: String(formData.get("description") ?? "") })
+      .eq("id", id);
+  }
+  redirect("/admin");
+}
+export async function deleteCategoryAction(formData: FormData) {
+  const actor = await requireModerator();
+  if (actor.role !== "admin") redirect("/admin");
+  const supabase = await createClient();
+  const id = String(formData.get("id") ?? "");
+  if (supabase && id) await supabase.from("categories").delete().eq("id", id);
+  redirect("/admin");
+}

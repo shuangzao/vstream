@@ -1,12 +1,12 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { UploadCloud } from "lucide-react";
+import { ImagePlus, UploadCloud } from "lucide-react";
 import { createClient } from "@/infrastructure/supabase/client";
-import { uploadToBucket } from "@/infrastructure/storage";
+import { uploadFile } from "@/infrastructure/storage";
 import {
   Card,
   FieldError,
@@ -33,6 +33,53 @@ export function UploadForm({ categories }: { categories: { id: string; name: str
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const [videoName, setVideoName] = useState("");
+  const [thumbPreview, setThumbPreview] = useState<string | null>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
+  const thumbInputRef = useRef<HTMLInputElement>(null);
+  const frameVideoRef = useRef<HTMLVideoElement>(null);
+
+  function pickVideo(file: File | undefined) {
+    if (!file) return;
+    setVideoName(file.name);
+    const input = videoInputRef.current;
+    if (input) {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+    }
+    const preview = frameVideoRef.current;
+    if (preview) preview.src = URL.createObjectURL(file);
+  }
+  function pickThumb(file: File | undefined) {
+    if (!file) return;
+    setThumbPreview(URL.createObjectURL(file));
+  }
+  async function captureFrame() {
+    const video = frameVideoRef.current;
+    if (!video || !video.videoWidth) {
+      setError("Pilih berkas video dulu untuk mengambil frame thumbnail.");
+      return;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.min(1280, video.videoWidth);
+    canvas.height = Math.round((canvas.width / video.videoWidth) * video.videoHeight);
+    canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.85),
+    );
+    if (!blob) return;
+    const file = new File([blob], "thumbnail.jpg", { type: "image/jpeg" });
+    const input = thumbInputRef.current;
+    if (input) {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+    }
+    setThumbPreview(URL.createObjectURL(file));
+  }
   const {
     register,
     handleSubmit,
@@ -73,15 +120,12 @@ export function UploadForm({ categories }: { categories: { id: string; name: str
         return;
       }
       const stamp = crypto.randomUUID().slice(0, 8);
-      const videoPath = `${user.id}/${stamp}-${videoFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-      const playbackUrl = await uploadToBucket("videos", videoPath, videoFile);
+      setProgress(0);
+      const uploaded = await uploadFile("videos", user.id, videoFile, setProgress);
+      const playbackUrl = uploaded.url;
+      const videoPath = uploaded.key;
       let thumbnailUrl: string | null = null;
-      if (thumbFile)
-        thumbnailUrl = await uploadToBucket(
-          "thumbnails",
-          `${user.id}/${stamp}-${thumbFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`,
-          thumbFile,
-        );
+      if (thumbFile) thumbnailUrl = (await uploadFile("thumbnails", user.id, thumbFile)).url;
       const { data: video, error: insertError } = await supabase
         .from("videos")
         .insert({
@@ -118,6 +162,7 @@ export function UploadForm({ categories }: { categories: { id: string; name: str
       setError(e instanceof Error ? e.message : "Unggahan gagal.");
     } finally {
       setBusy(false);
+      setProgress(null);
     }
   }
   return (
@@ -130,14 +175,101 @@ export function UploadForm({ categories }: { categories: { id: string; name: str
       <Card>
         <form onSubmit={handleSubmit(onSubmit)}>
           <Label htmlFor="videoFile">Berkas video</Label>
-          <Input
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Seret dan letakkan berkas video, atau klik untuk memilih"
+            onClick={() => videoInputRef.current?.click()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") videoInputRef.current?.click();
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragOver(true);
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragOver(false);
+              pickVideo(e.dataTransfer.files?.[0]);
+            }}
+            style={{
+              border: `2px dashed ${dragOver ? "var(--vs-accent)" : "var(--vs-border-strong)"}`,
+              borderRadius: 16,
+              padding: 28,
+              textAlign: "center",
+              cursor: "pointer",
+              background: dragOver ? "var(--vs-accent-soft)" : "var(--vs-surface)",
+              transition: "background 200ms ease, border-color 200ms ease",
+            }}
+          >
+            <UploadCloud size={36} aria-hidden />
+            <div>
+              {videoName || "Seret video ke sini atau klik untuk memilih (MP4/WebM, maks 500 MB)"}
+            </div>
+          </div>
+          <input
+            ref={videoInputRef}
             id="videoFile"
             type="file"
             accept="video/mp4,video/webm,video/quicktime"
             required
+            hidden
+            onChange={(e) => pickVideo(e.target.files?.[0])}
+          />
+          <video
+            ref={frameVideoRef}
+            controls
+            playsInline
+            preload="metadata"
+            style={{
+              width: "100%",
+              aspectRatio: "16/9",
+              borderRadius: 12,
+              background: "#000",
+              marginTop: 14,
+              display: videoName ? "block" : "none",
+            }}
+            aria-label="Pratinjau video untuk memilih frame thumbnail"
           />
           <Label htmlFor="thumbFile">Thumbnail (opsional)</Label>
-          <Input id="thumbFile" type="file" accept="image/*" />
+          <Input
+            id="thumbFile"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            ref={thumbInputRef}
+            onChange={(e) => pickThumb(e.target.files?.[0])}
+          />
+          {thumbPreview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={thumbPreview}
+              alt="Pratinjau thumbnail"
+              style={{ width: 240, aspectRatio: "16/9", objectFit: "cover", borderRadius: 12, marginTop: 10 }}
+            />
+          ) : null}
+          <div style={{ marginTop: 10 }}>
+            <button
+              type="button"
+              onClick={() => void captureFrame()}
+              style={{
+                display: "inline-flex",
+                gap: 8,
+                alignItems: "center",
+                minHeight: 44,
+                padding: "0 16px",
+                borderRadius: 999,
+                border: "1px solid var(--vs-border)",
+                background: "var(--vs-chip-bg)",
+                color: "var(--vs-text)",
+                cursor: "pointer",
+                font: "inherit",
+              }}
+            >
+              <ImagePlus size={18} aria-hidden />
+              Ambil frame saat ini jadi thumbnail
+            </button>
+          </div>
           <Label htmlFor="title">Judul</Label>
           <Input id="title" {...register("title")} />
           {errors.title ? <FieldError>{errors.title.message}</FieldError> : null}
@@ -160,6 +292,28 @@ export function UploadForm({ categories }: { categories: { id: string; name: str
             <option value="unlisted">Tidak terdaftar</option>
             <option value="private">Pribadi</option>
           </Select>
+          {progress !== null ? (
+            <div style={{ marginTop: 18 }}>
+              <div
+                role="progressbar"
+                aria-valuenow={progress}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Kemajuan unggahan"
+                style={{ height: 8, borderRadius: 999, background: "var(--vs-border)", overflow: "hidden" }}
+              >
+                <div
+                  style={{
+                    width: `${progress}%`,
+                    height: "100%",
+                    background: "var(--vs-accent)",
+                    transition: "width 200ms ease",
+                  }}
+                />
+              </div>
+              <Muted>Mengunggah video... {progress}%</Muted>
+            </div>
+          ) : null}
           {error ? <FieldError role="alert">{error}</FieldError> : null}
           <SpinnerButton loading={busy} type="submit" style={{ marginTop: 22 }}>
             <UploadCloud size={18} aria-hidden />

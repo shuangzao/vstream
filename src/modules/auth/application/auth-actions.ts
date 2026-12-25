@@ -57,7 +57,7 @@ export async function forgotAction(_prev: AuthState, formData: FormData): Promis
   const supabase = await createClient();
   if (!supabase) return { error: "Supabase belum dikonfigurasi." };
   await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${siteUrl}/auth/callback?next=/settings`,
+    redirectTo: `${siteUrl}/auth/callback?next=/reset-password`,
   });
   return { message: "Jika email terdaftar, tautan atur ulang kata sandi sudah dikirim." };
 }
@@ -65,4 +65,20 @@ export async function logoutAction() {
   const supabase = await createClient();
   if (supabase) await supabase.auth.signOut();
   redirect("/");
+}
+
+export async function resetPasswordAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (password.length < 8) return { error: "Kata sandi minimal 8 karakter." };
+  if (password !== confirm) return { error: "Konfirmasi kata sandi tidak sama." };
+  const supabase = await createClient();
+  if (!supabase) return { error: "Supabase belum dikonfigurasi." };
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Tautan atur ulang tidak valid atau kedaluwarsa. Minta tautan baru." };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: "Gagal mengubah kata sandi. Coba lagi." };
+  redirect("/dashboard");
 }

@@ -33,6 +33,8 @@ export interface VideoRepository {
     categorySlug?: string;
     query?: string;
     sort?: "latest" | "trending";
+    duration?: "short" | "medium" | "long";
+    uploaded?: "today" | "week" | "month" | "year";
   }): Promise<Video[]>;
   getById(id: string): Promise<Video | null>;
   listRelated(video: Video, limit?: number): Promise<Video[]>;

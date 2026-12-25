@@ -90,6 +90,44 @@ Catatan: tipe database di `src/infrastructure/supabase/database.types.ts` dituli
 mengikuti skema; setelah proyek cloud ada, hasilkan ulang dengan
 `supabase gen types typescript --project-id <ref> > src/infrastructure/supabase/database.types.ts`.
 
+## Storage Cloudflare R2 (opsional, pola media.invitnesia.com)
+
+Upload video/thumbnail/avatar memakai Cloudflare R2 bila env server terisi;
+tanpa env, aplikasi fallback otomatis ke Supabase Storage. Browser tidak
+pernah memegang secret R2: server membuat presigned PUT URL 15 menit lewat
+`POST /api/storage/presign` (wajib login Supabase, validasi tipe/ukuran,
+folder `videos|thumbnails|avatars/{userId}/...`, nama acak). Playback URL =
+`R2_PUBLIC_BASE_URL` + kunci objek. Hapus video juga menghapus objek R2
+milik user.
+
+Langkah menyiapkan:
+
+1. Cloudflare Dashboard > R2 > buat bucket `vstream`.
+2. Bucket > Settings > Custom Domains > sambungkan `media.invitnesia.com`
+   (atau subdomain khusus, mis. `media-vstream.invitnesia.com` bila domain
+   itu sudah dipakai proyek lain — sesuaikan `R2_PUBLIC_BASE_URL`).
+3. R2 > Manage API Tokens > buat token Object Read & Write khusus bucket
+   `vstream`; catat Access Key ID + Secret Access Key (hanya tampil sekali).
+4. Bucket > Settings > CORS Policy: izinkan `PUT` dari domain aplikasi,
+   contoh:
+
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://vstream-kappa.vercel.app", "http://localhost:3000"],
+       "AllowedMethods": ["PUT", "GET", "HEAD"],
+       "AllowedHeaders": ["content-type"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+
+5. Vercel > Project > Settings > Environment Variables (Production/Preview/
+   Development, TANPA prefix NEXT_PUBLIC): `R2_ACCOUNT_ID`,
+   `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET=vstream`,
+   `R2_PUBLIC_BASE_URL=https://media.invitnesia.com`. Redeploy.
+6. Uji upload video kecil; `playback_url` harus diawali domain publik R2.
+
 ## Pemrosesan video dan HLS
 
 Supabase Storage tidak mentranskode video. Unggahan MP4/WebM saat ini langsung

@@ -47,6 +47,8 @@ export class SupabaseVideoRepository implements VideoRepository {
       categorySlug?: string;
       query?: string;
       sort?: "latest" | "trending";
+      duration?: "short" | "medium" | "long";
+      uploaded?: "today" | "week" | "month" | "year";
     } = {},
   ) {
     const supabase = await createClient();
@@ -69,6 +71,13 @@ export class SupabaseVideoRepository implements VideoRepository {
     if (categoryId) q = q.eq("category_id", categoryId);
     if (opts.query)
       q = q.textSearch("search_vector", opts.query, { type: "websearch", config: "simple" });
+    if (opts.duration === "short") q = q.lte("duration", 240);
+    if (opts.duration === "medium") q = q.gt("duration", 240).lte("duration", 1200);
+    if (opts.duration === "long") q = q.gt("duration", 1200);
+    if (opts.uploaded) {
+      const days = { today: 1, week: 7, month: 30, year: 365 }[opts.uploaded];
+      q = q.gte("created_at", new Date(Date.now() - days * 86400000).toISOString());
+    }
     q =
       opts.sort === "trending"
         ? q.order("views_count", { ascending: false })
@@ -86,8 +95,14 @@ export class SupabaseVideoRepository implements VideoRepository {
     return data ? mapVideo(data as unknown as Row) : null;
   }
   async listRelated(video: Video, limit = 12) {
-    const all = await this.listPublished({ limit: limit + 1, categorySlug: undefined });
-    return all.filter((v) => v.id !== video.id).slice(0, limit);
+    const all = await this.listPublished({ limit: 48 });
+    const others = all.filter((v) => v.id !== video.id);
+    const sameChannel = others.filter((v) => v.userId === video.userId);
+    const sameCategory = others.filter(
+      (v) => v.userId !== video.userId && video.categoryName && v.categoryName === video.categoryName,
+    );
+    const rest = others.filter((v) => !sameChannel.includes(v) && !sameCategory.includes(v));
+    return [...sameChannel, ...sameCategory, ...rest].slice(0, limit);
   }
   async listByCreator(userId: string) {
     const supabase = await createClient();

@@ -117,7 +117,7 @@ const SkeletonMeta = styled.div`
 
 export function VideoGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <SkeletonGrid role="status" aria-label="Memuat video">
+    <SkeletonGrid className="vs-bleed" role="status" aria-label="Memuat video">
       {Array.from({ length: count }).map((_, i) => (
         <VideoCardSkeleton key={i} />
       ))}
@@ -128,8 +128,15 @@ const SkeletonGrid = styled.div`
   display: grid;
   gap: 32px 16px;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  width: 100%;
+  padding-inline: ${(p) => p.theme.layout.gutterDesktop};
+  @media (max-width: 1100px) {
+    padding-inline: ${(p) => p.theme.layout.gutterTablet};
+  }
   @media (max-width: 640px) {
     grid-template-columns: 1fr;
+    gap: 28px 0;
+    padding-inline: 0;
   }
 `;
 
@@ -150,7 +157,10 @@ const ChipRow = styled.div`
   display: flex;
   gap: 8px;
   overflow: hidden;
-  padding: 4px 2px 12px;
+  padding: 4px ${(p) => p.theme.layout.gutterDesktop} 12px;
+  @media (max-width: 700px) {
+    padding-inline: ${(p) => p.theme.layout.gutterMobile};
+  }
 `;
 
 export function EmptyState({

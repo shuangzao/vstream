@@ -1,6 +1,11 @@
 import { createClient } from "@/infrastructure/supabase/server";
-import { createCategoryAction } from "@/modules/moderation/application/admin-actions";
+import {
+  createCategoryAction,
+  deleteCategoryAction,
+  updateCategoryAction,
+} from "@/modules/moderation/application/admin-actions";
 import { Button, Card, Input, Label, Muted, SectionTitle } from "@/shared/components/ui";
+import { ConfirmSubmit } from "@/shared/components/ConfirmSubmit";
 import { PageHeader } from "@/shared/components/PageHeader";
 export default async function Page() {
   const supabase = await createClient();
@@ -17,6 +22,9 @@ export default async function Page() {
     counts.reports = r.count ?? 0;
     counts.comments = c.count ?? 0;
   }
+  const { data: categories } = supabase
+    ? await supabase.from("categories").select("*").order("name")
+    : { data: [] };
   return (
     <>
       <PageHeader title="Admin" crumbs={[{ label: "Beranda", href: "/" }, { label: "Admin" }]} />
@@ -43,6 +51,41 @@ export default async function Page() {
           <Muted>Komentar</Muted>
           <strong style={{ fontSize: 28 }}>{counts.comments}</strong>
         </Card>
+      </div>
+      <SectionTitle>Kelola kategori</SectionTitle>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        {(categories ?? []).map((c) => (
+          <Card key={c.id}>
+            <form
+              action={updateCategoryAction}
+              style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "end" }}
+            >
+              <input type="hidden" name="id" value={c.id} />
+              <div style={{ flex: "1 1 160px" }}>
+                <Label>Nama ({c.slug})</Label>
+                <Input name="name" defaultValue={c.name} required />
+              </div>
+              <div style={{ flex: "2 1 220px" }}>
+                <Label>Deskripsi</Label>
+                <Input name="description" defaultValue={c.description ?? ""} />
+              </div>
+              <Button type="submit" variant="ghost">
+                Simpan
+              </Button>
+            </form>
+            <div style={{ marginTop: 10 }}>
+              <ConfirmSubmit
+                title="Hapus kategori?"
+                description={`Kategori "${c.name}" akan dihapus. Video di dalamnya menjadi tanpa kategori.`}
+                action={deleteCategoryAction}
+                hidden={{ id: c.id }}
+              >
+                Hapus kategori
+              </ConfirmSubmit>
+            </div>
+          </Card>
+        ))}
+        {(categories ?? []).length === 0 ? <Muted>Belum ada kategori.</Muted> : null}
       </div>
       <SectionTitle>Tambah kategori</SectionTitle>
       <Card>
