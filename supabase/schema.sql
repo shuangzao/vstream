@@ -319,3 +319,8 @@ insert into public.categories (name, slug, description) values
   ('Travel','travel','Perjalanan dan wisata'),
   ('Film','film','Film dan animasi')
 on conflict (slug) do nothing;
+
+-- Grants (Supabase baru tidak memberi akses tabel otomatis; RLS tetap menyaring baris)
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.categories, public.tags, public.videos, public.video_tags, public.comments, public.reactions, public.playlists, public.playlist_videos, public.subscriptions to anon;
+grant select, insert, update, delete on public.profiles, public.categories, public.tags, public.videos, public.video_tags, public.comments, public.reactions, public.playlists, public.playlist_videos, public.watch_history, public.subscriptions, public.notifications, public.reports, public.admin_logs to authenticated;
