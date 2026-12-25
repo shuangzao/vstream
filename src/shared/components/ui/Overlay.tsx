@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { Button, StyledAriaButton, type ButtonVariant } from "./Button";
 import { StyledPopover } from "./Select";
+import { glassCss } from "@/styles/glass";
 
 /* ---------------------------------- Menu ----------------------------------- */
 
@@ -49,16 +50,24 @@ export function Dropdown({
   label,
   items,
   variant = "ghost",
+  hideChevron = false,
+  ariaLabel,
 }: {
   label: ReactNode;
   items: MenuActionItem[];
   variant?: ButtonVariant;
+  hideChevron?: boolean;
+  ariaLabel?: string;
 }) {
   return (
     <AriaMenuTrigger>
-      <StyledAriaButton variant={variant}>
+      <StyledAriaButton
+        variant={variant}
+        aria-label={ariaLabel}
+        style={hideChevron ? { padding: 8, borderRadius: "50%", border: "none", background: "transparent", boxShadow: "none" } : undefined}
+      >
         {label}
-        <ChevronDown size={16} aria-hidden />
+        {hideChevron ? null : <ChevronDown size={16} aria-hidden />}
       </StyledAriaButton>
       <StyledPopover>
         <StyledMenu onAction={(key) => items.find((i) => i.id === key)?.onAction()}>
@@ -151,11 +160,13 @@ const StyledModal = styled(AriaModal)`
   }
 `;
 export const ModalBox = styled(AriaDialog)`
-  background: ${(p) => p.theme.colors.surface};
+  ${(p) => glassCss(p.theme, true)}
   color: ${(p) => p.theme.colors.text};
-  border: 1px solid ${(p) => p.theme.colors.border};
-  border-radius: ${(p) => p.theme.radius.lg};
-  padding: 24px;
+  border-radius: 24px;
+  padding: ${(p) => p.theme.spacing.lg};
+  @media (max-width: 700px) {
+    padding: ${(p) => p.theme.spacing.md};
+  }
   box-shadow: ${(p) => p.theme.shadowLg};
   outline: none;
 `;

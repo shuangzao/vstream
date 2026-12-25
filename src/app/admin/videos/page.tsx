@@ -17,7 +17,7 @@ export default async function Page() {
     <>
       <PageHeader title="Video" crumbs={[{ label: "Admin", href: "/admin" }, { label: "Video" }]} />
       {(data ?? []).length === 0 ? <EmptyState title="Belum ada video" /> : null}
-      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         {(data ?? []).map((v) => (
           <Card key={v.id}>
             <Link href={`/watch/${v.id}`}>

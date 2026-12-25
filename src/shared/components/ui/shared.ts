@@ -8,13 +8,14 @@ export function fieldCss(theme: AppTheme, invalid?: boolean) {
   return `
     width: 100%; padding: 11px 14px; border-radius: ${theme.radius.md};
     border: 1px solid ${invalid ? c.danger : c.border};
-    background: ${c.surface}; color: ${c.text}; font: inherit;
+    background: ${c.glassBg}; color: ${c.text};
+    box-shadow: inset 0 1px 0 ${c.glassHighlight}; font: inherit;
     transition: border-color ${theme.transition}, box-shadow ${theme.transition},
       background ${theme.transition};
     &::placeholder { color: ${c.muted}; opacity: 0.85; }
     &:hover { border-color: ${invalid ? c.danger : c.borderStrong}; }
     &[data-focused], &:focus {
-      border-color: ${invalid ? c.danger : c.accent}; outline: none;
+      border-color: ${invalid ? c.danger : c.borderStrong}; outline: none;
       box-shadow: 0 0 0 3px ${invalid ? "rgba(179,38,30,0.22)" : c.focusRing};
     }
     &[data-disabled], &:disabled { opacity: 0.55; cursor: not-allowed; }

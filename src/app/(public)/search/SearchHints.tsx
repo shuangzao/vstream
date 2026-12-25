@@ -17,7 +17,7 @@ export function SearchHints() {
   }, []);
   if (!history.length) return null;
   return (
-    <div style={{ margin: "4px 0 18px" }}>
+    <div style={{ margin: "0 0 16px" }}>
       <div
         style={{
           display: "flex",

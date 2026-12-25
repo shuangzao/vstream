@@ -13,6 +13,8 @@ import {
   LayoutDashboard,
   ListVideo,
   LogIn,
+  Menu,
+  Mic,
   Moon,
   Play,
   Plus,
@@ -22,20 +24,27 @@ import {
   Sun,
   User,
   Video,
+  X,
 } from "lucide-react";
 import { logoutAction } from "@/modules/auth/application/auth-actions";
-import { Avatar, Button, Dropdown, GhostLink, LinkButton, SearchInput, Tooltip } from "./ui";
+import { Avatar, Button, Dropdown, GhostLink, SearchInput, Tooltip } from "./ui";
+import { NavDrawer } from "./NavDrawer";
+import { glassCss } from "@/styles/glass";
 import { useThemeMode } from "@/app/providers";
 export interface ShellUser {
   displayName: string;
+  username: string;
   avatarUrl: string | null;
   role: string;
+  unreadNotifications?: number;
 }
 export function AppShell({ user, children }: { user: ShellUser | null; children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { mode, toggle } = useThemeMode();
   const [q, setQ] = useState("");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   function submit(e: FormEvent) {
     e.preventDefault();
     const term = q.trim();
@@ -48,7 +57,35 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
         /* abaikan */
       }
     }
+    setSearchOpen(false);
     router.push(`/search?q=${encodeURIComponent(term)}`);
+  }
+  function voiceSearch() {
+    const w = window as unknown as {
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null;
+        start: () => void;
+      };
+      SpeechRecognition?: new () => {
+        lang: string;
+        onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null;
+        start: () => void;
+      };
+    };
+    const Recognition = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+    if (!Recognition) {
+      router.push("/search");
+      return;
+    }
+    const recognition = new Recognition();
+    recognition.lang = "id-ID";
+    recognition.onresult = (e) => {
+      const transcript = e.results[0][0].transcript;
+      setQ(transcript);
+      router.push(`/search?q=${encodeURIComponent(transcript)}`);
+    };
+    recognition.start();
   }
   const exploreNav = [
     { href: "/", label: "Beranda", icon: Home, match: (p: string) => p === "/" },
@@ -115,57 +152,139 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
             placeholder="Cari video, kreator, kategori"
             ariaLabel="Cari"
           />
-          <Button type="submit" variant="ghost" aria-label="Cari">
-            <Search size={18} aria-hidden />
-          </Button>
-        </SearchForm>
-        <HeaderActions>
-          <MobileSearchLink href="/search" aria-label="Cari">
+          <SearchSubmit type="submit" aria-label="Cari">
             <Search size={20} aria-hidden />
-          </MobileSearchLink>
-          <Tooltip content={mode === "dark" ? "Tema terang" : "Tema gelap"}>
-            <Button
-              variant="ghost"
-              onPress={toggle}
-              aria-label="Ganti tema"
-              style={{ padding: 9, borderRadius: "50%" }}
+          </SearchSubmit>
+        </SearchForm>
+        <MicButton
+          type="button"
+          onClick={voiceSearch}
+          aria-label="Pencarian suara"
+          title="Pencarian suara"
+        >
+          <Mic size={20} aria-hidden />
+        </MicButton>
+        <HeaderActions>
+          <DesktopActions>
+            <Tooltip content={mode === "dark" ? "Tema terang" : "Tema gelap"}>
+              <Button
+                variant="ghost"
+                onPress={toggle}
+                aria-label="Ganti tema"
+                style={{ padding: 9, borderRadius: "50%" }}
+              >
+                <ThemeIcon key={mode}>
+                  {mode === "dark" ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />}
+                </ThemeIcon>
+              </Button>
+            </Tooltip>
+            {user ? (
+              <>
+                <IconLink
+                  href="/dashboard/notifications"
+                  aria-label={
+                    user.unreadNotifications
+                      ? `Notifikasi, ${user.unreadNotifications} belum dibaca`
+                      : "Notifikasi"
+                  }
+                >
+                  <Bell size={20} aria-hidden />
+                  {user.unreadNotifications ? (
+                    <BellBadge>
+                      {user.unreadNotifications > 99 ? "99+" : user.unreadNotifications}
+                    </BellBadge>
+                  ) : null}
+                </IconLink>
+                <CreateLink href="/upload" aria-label="Buat video">
+                  <Plus size={20} aria-hidden />
+                  <UploadLabel>Buat</UploadLabel>
+                </CreateLink>
+                <Dropdown
+                  label={<Avatar name={user.displayName} src={user.avatarUrl} size={36} />}
+                  items={[
+                    {
+                      id: "dashboard",
+                      label: "Dasbor",
+                      onAction: () => router.push("/dashboard"),
+                    },
+                    { id: "videos", label: "Video saya", onAction: () => router.push("/videos") },
+                    {
+                      id: "settings",
+                      label: "Pengaturan",
+                      onAction: () => router.push("/settings"),
+                    },
+                    { id: "logout", label: "Keluar", onAction: () => void logoutAction() },
+                  ]}
+                />
+              </>
+            ) : (
+              <GhostLink href="/login">
+                <LogIn size={18} aria-hidden />
+                Masuk
+              </GhostLink>
+            )}
+          </DesktopActions>
+          <MobileActions>
+            <HeaderIconButton
+              type="button"
+              onClick={() => setSearchOpen((v) => !v)}
+              aria-label={searchOpen ? "Tutup pencarian" : "Buka pencarian"}
+              aria-expanded={searchOpen}
             >
-              <ThemeIcon key={mode}>
-                {mode === "dark" ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />}
-              </ThemeIcon>
-            </Button>
-          </Tooltip>
-          {user ? (
-            <>
-              <IconLink href="/dashboard/notifications" aria-label="Notifikasi">
-                <Bell size={20} aria-hidden />
-              </IconLink>
-              <LinkButton href="/upload">
-                <Plus size={18} aria-hidden />
-                <UploadLabel>Unggah</UploadLabel>
-              </LinkButton>
-              <Dropdown
-                label={<Avatar name={user.displayName} src={user.avatarUrl} size={36} />}
-                items={[
-                  { id: "dashboard", label: "Dasbor", onAction: () => router.push("/dashboard") },
-                  { id: "videos", label: "Video saya", onAction: () => router.push("/videos") },
-                  {
-                    id: "settings",
-                    label: "Pengaturan",
-                    onAction: () => router.push("/settings"),
-                  },
-                  { id: "logout", label: "Keluar", onAction: () => void logoutAction() },
-                ]}
-              />
-            </>
-          ) : (
-            <GhostLink href="/login">
-              <LogIn size={18} aria-hidden />
-              Masuk
-            </GhostLink>
-          )}
+              {searchOpen ? <X size={22} aria-hidden /> : <Search size={22} aria-hidden />}
+            </HeaderIconButton>
+            <HeaderIconButton
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Buka menu navigasi"
+              aria-haspopup="dialog"
+            >
+              <Menu size={24} aria-hidden />
+            </HeaderIconButton>
+          </MobileActions>
         </HeaderActions>
+        {searchOpen ? (
+          <MobileSearchBar onSubmit={submit} role="search">
+            <SearchInput
+              value={q}
+              onChange={setQ}
+              placeholder="Cari video, kreator, kategori"
+              ariaLabel="Cari"
+            />
+            <Button type="submit" aria-label="Cari">
+              <Search size={18} aria-hidden />
+            </Button>
+          </MobileSearchBar>
+        ) : null}
       </Header>
+      <NavDrawer
+        isOpen={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        user={user}
+        exploreNav={[
+          ...exploreNav.map((item) => ({ ...item, active: item.match(pathname) })),
+          {
+            href: "/search?sort=latest",
+            label: "Terbaru",
+            icon: Clock,
+            active: false,
+          },
+        ]}
+        myNav={myNav.map((item) => ({
+          ...item,
+          active: item.match(pathname),
+          badge:
+            item.href === "/dashboard/notifications" ? (user?.unreadNotifications ?? 0) : undefined,
+        }))}
+        adminNav={
+          user && (user.role === "admin" || user.role === "moderator")
+            ? { href: "/admin", label: "Admin", icon: Shield, active: pathname.startsWith("/admin") }
+            : null
+        }
+        mode={mode}
+        onToggleTheme={toggle}
+        onLogout={() => void logoutAction()}
+      />
       <Body>
         <Sidebar aria-label="Navigasi utama">
           <SideHeading>Jelajahi</SideHeading>
@@ -223,9 +342,10 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
           <Compass size={22} aria-hidden />
           Kategori
         </MobileLink>
-        <MobileLink href="/upload" active={pathname === "/upload"}>
-          <Plus size={22} aria-hidden />
-          Unggah
+        <MobileLink href="/upload" active={pathname === "/upload"} aria-label="Buat video">
+          <CenterPlus>
+            <Plus size={24} aria-hidden />
+          </CenterPlus>
         </MobileLink>
         <MobileLink href="/dashboard/playlists" active={pathname === "/dashboard/playlists"}>
           <ListVideo size={22} aria-hidden />
@@ -252,18 +372,23 @@ const Header = styled.header`
   top: 0;
   z-index: 50;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 16px;
-  padding: 10px 20px;
+  padding: 10px ${(p) => p.theme.layout.gutterDesktop};
   max-width: 100%;
   min-width: 0;
-  @media (max-width: 700px) {
-    gap: 8px;
-    padding: 8px 12px;
+  @media (max-width: 1100px) {
+    padding: 10px ${(p) => p.theme.layout.gutterTablet};
   }
-  background: ${(p) => p.theme.colors.headerBg};
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  @media (max-width: 820px) {
+    gap: 8px;
+    padding: 8px ${(p) => p.theme.layout.gutterMobile};
+  }
+  ${(p) => glassCss(p.theme)}
+  border-left: none;
+  border-right: none;
+  border-top: none;
   border-bottom: 1px solid ${(p) => p.theme.colors.border};
   transition:
     background ${(p) => p.theme.transition},
@@ -304,7 +429,11 @@ const SearchForm = styled.form`
   max-width: 640px;
   margin: 0 auto;
   display: flex;
-  gap: 8px;
+  gap: 0;
+  input {
+    border-radius: 999px 0 0 999px !important;
+    height: 44px;
+  }
   > *:first-child {
     flex: 1 1 auto;
     min-width: 0;
@@ -312,8 +441,78 @@ const SearchForm = styled.form`
   > button {
     flex: none;
   }
-  @media (max-width: 700px) {
+  @media (max-width: 820px) {
     display: none;
+  }
+`;
+const SearchSubmit = styled.button`
+  flex: none;
+  width: 64px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid ${(p) => p.theme.colors.border};
+  border-left: none;
+  border-radius: 0 999px 999px 0;
+  background: ${(p) => p.theme.colors.surface2};
+  color: ${(p) => p.theme.colors.text};
+  cursor: pointer;
+  transition: background ${(p) => p.theme.transition};
+  &:hover {
+    background: ${(p) => p.theme.colors.surfaceHover};
+  }
+  &:focus-visible {
+    outline: 2px solid ${(p) => p.theme.colors.focusRing};
+    outline-offset: 2px;
+  }
+`;
+const MicButton = styled.button`
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  color: ${(p) => p.theme.colors.text};
+  ${(p) => glassCss(p.theme)}
+  transition:
+    transform ${(p) => p.theme.transition},
+    background ${(p) => p.theme.transition};
+  &:hover {
+    background: ${(p) => p.theme.colors.surfaceHover};
+  }
+  &:active {
+    transform: scale(0.92);
+  }
+  &:focus-visible {
+    outline: 2px solid ${(p) => p.theme.colors.focusRing};
+    outline-offset: 2px;
+  }
+  @media (max-width: 820px) {
+    display: none;
+  }
+`;
+const CreateLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-weight: 500;
+  color: ${(p) => p.theme.colors.text};
+  ${(p) => glassCss(p.theme)}
+  transition:
+    transform ${(p) => p.theme.transition},
+    background ${(p) => p.theme.transition};
+  &:hover {
+    background: ${(p) => p.theme.colors.surfaceHover};
+  }
+  &:active {
+    transform: scale(0.96);
   }
 `;
 const HeaderActions = styled.div`
@@ -323,18 +522,93 @@ const HeaderActions = styled.div`
   margin-left: auto;
   flex: none;
   min-width: 0;
-  @media (max-width: 700px) {
-    gap: 4px;
+`;
+const DesktopActions = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  @media (max-width: 820px) {
+    display: none;
   }
 `;
-const MobileSearchLink = styled(Link)`
+const MobileActions = styled.div`
   display: none;
-  @media (max-width: 700px) {
-    display: inline-flex;
-    padding: 9px;
-    border-radius: 50%;
+  @media (max-width: 820px) {
+    display: flex;
+    align-items: center;
+    gap: 2px;
     flex: none;
   }
+`;
+const HeaderIconButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: ${(p) => p.theme.colors.text};
+  cursor: pointer;
+  transition:
+    background ${(p) => p.theme.transition},
+    transform ${(p) => p.theme.transition};
+  &:hover {
+    background: ${(p) => p.theme.colors.surfaceHover};
+  }
+  &:active {
+    transform: scale(0.92);
+  }
+  &:focus-visible {
+    outline: 2px solid ${(p) => p.theme.colors.focusRing};
+    outline-offset: 2px;
+  }
+`;
+const MobileSearchBar = styled.form`
+  display: none;
+  @media (max-width: 820px) {
+    display: flex;
+    flex: 1 1 100%;
+    min-width: 0;
+    gap: 8px;
+    padding-bottom: 4px;
+    animation: vstream-search-in 200ms cubic-bezier(0.2, 0, 0, 1);
+    > *:first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    > button {
+      flex: none;
+      min-width: 48px;
+    }
+  }
+  @keyframes vstream-search-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+const BellBadge = styled.span`
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: ${(p) => p.theme.colors.accent};
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 `;
 const UploadLabel = styled.span`
   @media (max-width: 820px) {
@@ -342,6 +616,7 @@ const UploadLabel = styled.span`
   }
 `;
 const IconLink = styled(Link)`
+  position: relative;
   display: inline-flex;
   padding: 9px;
   border-radius: 50%;
@@ -377,10 +652,15 @@ const Sidebar = styled.nav`
   top: 57px;
   width: 220px;
   flex: none;
-  padding: 18px 12px;
+  padding: ${(p) => p.theme.spacing.lg} 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  @media (max-width: 1100px) {
+    width: 76px;
+    padding: ${(p) => p.theme.spacing.md} 8px;
+    align-items: stretch;
+  }
   @media (max-width: 900px) {
     display: none;
   }
@@ -395,6 +675,9 @@ const SideHeading = styled.div`
   &:first-of-type {
     padding-top: 2px;
   }
+  @media (max-width: 1100px) {
+    display: none;
+  }
 `;
 const SideLink = styled(Link)<{ active?: boolean }>`
   position: relative;
@@ -404,8 +687,8 @@ const SideLink = styled(Link)<{ active?: boolean }>`
   padding: 11px 14px;
   border-radius: 12px;
   font-size: 15px;
-  background: ${(p) => (p.active ? p.theme.colors.accentSoft : "transparent")};
-  color: ${(p) => (p.active ? p.theme.colors.accent : p.theme.colors.text)};
+  background: ${(p) => (p.active ? p.theme.colors.surfaceHover : "transparent")};
+  color: ${(p) => p.theme.colors.text};
   font-weight: ${(p) => (p.active ? 600 : 400)};
   transition:
     background ${(p) => p.theme.transition},
@@ -419,7 +702,7 @@ const SideLink = styled(Link)<{ active?: boolean }>`
     bottom: 22%;
     width: 3px;
     border-radius: 3px;
-    background: ${(p) => p.theme.colors.accent};
+    background: ${(p) => p.theme.colors.text};
     opacity: ${(p) => (p.active ? 1 : 0)};
     transform: scaleY(${(p) => (p.active ? 1 : 0.4)});
     transition:
@@ -427,22 +710,40 @@ const SideLink = styled(Link)<{ active?: boolean }>`
       transform ${(p) => p.theme.transition};
   }
   &:hover {
-    background: ${(p) => (p.active ? p.theme.colors.accentSoft : p.theme.colors.surfaceHover)};
+    background: ${(p) => p.theme.colors.surfaceHover};
     transform: translateX(2px);
   }
   &:active {
     transform: scale(0.98);
   }
+  @media (max-width: 1100px) {
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 4px;
+    font-size: 10px;
+    text-align: center;
+    &::before {
+      display: none;
+    }
+  }
 `;
 const Main = styled.main`
   flex: 1;
   min-width: 0;
-  padding: 24px;
-  max-width: 1600px;
+  padding: ${(p) => p.theme.spacing.xl} ${(p) => p.theme.layout.gutterDesktop}
+    ${(p) => p.theme.spacing.xxxl};
+  max-width: ${(p) => p.theme.layout.contentWide};
   margin: 0 auto;
   width: 100%;
+  @media (max-width: 1100px) {
+    padding: ${(p) => p.theme.spacing.lg} ${(p) => p.theme.layout.gutterTablet}
+      ${(p) => p.theme.spacing.xxl};
+  }
+  @media (max-width: 900px) {
+    padding-bottom: 104px;
+  }
   @media (max-width: 700px) {
-    padding: 16px 14px 92px;
+    padding: ${(p) => p.theme.spacing.md} ${(p) => p.theme.layout.gutterMobile} 104px;
   }
 `;
 const MobileNav = styled.nav`
@@ -454,11 +755,26 @@ const MobileNav = styled.nav`
     right: 0;
     bottom: 0;
     z-index: 50;
-    background: ${(p) => p.theme.colors.headerBg};
-    backdrop-filter: blur(14px) saturate(1.4);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    ${(p) => glassCss(p.theme, true)}
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
     border-top: 1px solid ${(p) => p.theme.colors.border};
     padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+  }
+`;
+const CenterPlus = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: ${(p) => p.theme.colors.text};
+  ${(p) => glassCss(p.theme, true)}
+  transition: transform ${(p) => p.theme.transition};
+  &:active {
+    transform: scale(0.92);
   }
 `;
 const MobileLink = styled(Link)<{ active?: boolean }>`
@@ -473,7 +789,7 @@ const MobileLink = styled(Link)<{ active?: boolean }>`
   border-radius: 12px;
   font-size: 11px;
   font-weight: ${(p) => (p.active ? 600 : 400)};
-  color: ${(p) => (p.active ? p.theme.colors.accent : p.theme.colors.muted)};
+  color: ${(p) => (p.active ? p.theme.colors.text : p.theme.colors.muted)};
   transition:
     color ${(p) => p.theme.transition},
     transform ${(p) => p.theme.transition};

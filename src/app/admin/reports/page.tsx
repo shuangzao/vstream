@@ -19,7 +19,7 @@ export default async function Page() {
         crumbs={[{ label: "Admin", href: "/admin" }, { label: "Laporan" }]}
       />
       {(data ?? []).length === 0 ? <EmptyState title="Tidak ada laporan" /> : null}
-      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         {(data ?? []).map((r) => (
           <Card key={r.id}>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

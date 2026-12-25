@@ -32,10 +32,10 @@ export default async function Page() {
           <LinkButton href="/upload">Unggah video</LinkButton>
         </EmptyState>
       ) : null}
-      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         {videos.map((v) => (
           <Card key={v.id}>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
               <strong>{v.title}</strong>
               <Badge>{v.visibility}</Badge>
               <Badge>{v.processingStatus}</Badge>
@@ -62,7 +62,7 @@ export default async function Page() {
                 <option value="unlisted">Tidak terdaftar</option>
                 <option value="private">Pribadi</option>
               </Select>
-              <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
+              <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
                 <Button type="submit">Simpan</Button>
               </div>
             </form>

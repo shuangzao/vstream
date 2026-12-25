@@ -2,9 +2,9 @@
 import styled from "@emotion/styled";
 import Image from "next/image";
 import Link from "next/link";
-import { Play } from "lucide-react";
+import { MoreVertical, Play } from "lucide-react";
 import type { Video } from "../domain/video";
-import { Avatar } from "@/shared/components/ui";
+import { Avatar, Dropdown } from "@/shared/components/ui";
 import { formatDate, formatDuration, formatViews } from "@/lib/format";
 export function VideoCard({ video }: { video: Video }) {
   return (
@@ -30,13 +30,35 @@ export function VideoCard({ video }: { video: Video }) {
       </Thumb>
       <Meta>
         <Avatar name={video.creator?.displayName ?? "V"} src={video.creator?.avatarUrl} size={36} />
-        <div>
+        <MetaText>
           <Title className="vstream-title">{video.title}</Title>
           <Sub>{video.creator?.displayName ?? "Kreator"}</Sub>
           <Sub>
-            {formatViews(video.viewsCount)} x ditonton - {formatDate(video.createdAt)}
+            {formatViews(video.viewsCount)} x ditonton • {formatDate(video.createdAt)}
           </Sub>
-        </div>
+        </MetaText>
+        <span
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+        >
+          <Dropdown
+            hideChevron
+            ariaLabel="Menu video"
+            label={<MoreVertical size={20} aria-hidden />}
+            items={[
+              {
+                id: "copy",
+                label: "Salin tautan",
+                onAction: () =>
+                  void navigator.clipboard.writeText(
+                    `${window.location.origin}/watch/${video.id}`,
+                  ),
+              },
+            ]}
+          />
+        </span>
       </Meta>
     </CardLink>
   );
@@ -62,7 +84,7 @@ const CardLink = styled(Link)`
     transform: translate(-50%, -50%) scale(1);
   }
   &:hover .vstream-title {
-    color: ${(p) => p.theme.colors.accent};
+    color: ${(p) => p.theme.colors.text};
   }
 `;
 const ThumbImage = styled(Image)`
@@ -71,7 +93,7 @@ const ThumbImage = styled(Image)`
 const Thumb = styled.div`
   position: relative;
   aspect-ratio: 16 / 9;
-  border-radius: ${(p) => p.theme.radius.lg};
+  border-radius: 12px;
   overflow: hidden;
   background: ${(p) => p.theme.colors.surface2};
   border: 1px solid ${(p) => p.theme.colors.border};
@@ -118,8 +140,13 @@ const Meta = styled.div`
   gap: 12px;
   margin-top: 12px;
 `;
+const MetaText = styled.div`
+  flex: 1;
+  min-width: 0;
+`;
 const Title = styled.div`
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
   transition: color ${(p) => p.theme.transition};
   line-height: 1.4;
   display: -webkit-box;
@@ -134,9 +161,80 @@ const Sub = styled.div`
 `;
 export const VideoGrid = styled.div`
   display: grid;
-  gap: 28px 18px;
+  gap: 32px 16px;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   @media (max-width: 640px) {
     grid-template-columns: 1fr;
   }
+`;
+
+/** Kartu ringkas horizontal untuk rail video terkait (pola YouTube). */
+export function RelatedCard({ video }: { video: Video }) {
+  return (
+    <RelatedLink href={`/watch/${video.id}`}>
+      <RelatedThumb>
+        {video.thumbnailUrl ? (
+          <ThumbImage
+            src={video.thumbnailUrl}
+            alt={video.title}
+            fill
+            sizes="168px"
+            style={{ objectFit: "cover" }}
+          />
+        ) : (
+          <ThumbFallback>
+            <Play size={26} aria-hidden />
+          </ThumbFallback>
+        )}
+        {video.duration ? <Duration>{formatDuration(video.duration)}</Duration> : null}
+      </RelatedThumb>
+      <RelatedMeta>
+        <RelatedTitle>{video.title}</RelatedTitle>
+        <Sub>{video.creator?.displayName ?? "Kreator"}</Sub>
+        <Sub>
+          {formatViews(video.viewsCount)} x ditonton • {formatDate(video.createdAt)}
+        </Sub>
+      </RelatedMeta>
+    </RelatedLink>
+  );
+}
+const RelatedLink = styled(Link)`
+  display: flex;
+  gap: 10px;
+  border-radius: 12px;
+  transition: transform ${(p) => p.theme.transition};
+  &:hover {
+    transform: translateY(-2px);
+  }
+  &:active {
+    transform: scale(0.99);
+  }
+`;
+const RelatedThumb = styled.div`
+  position: relative;
+  flex: none;
+  width: 168px;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: ${(p) => p.theme.colors.surface2};
+  border: 1px solid ${(p) => p.theme.colors.border};
+  @media (max-width: 480px) {
+    width: 140px;
+  }
+`;
+const RelatedMeta = styled.div`
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+`;
+const RelatedTitle = styled.div`
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 4px;
 `;

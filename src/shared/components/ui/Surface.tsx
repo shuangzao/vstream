@@ -1,12 +1,16 @@
 "use client";
 /** Permukaan & tipografi non-interaktif: Card, Badge, judul, Avatar. */
 import styled from "@emotion/styled";
+import { glassCss } from "@/styles/glass";
 
 export const Card = styled.div`
-  background: ${(p) => p.theme.colors.surface};
-  border: 1px solid ${(p) => p.theme.colors.border};
-  border-radius: ${(p) => p.theme.radius.lg};
+  ${(p) => glassCss(p.theme, false, false)}
+  border-radius: 20px;
   padding: ${(p) => p.theme.spacing.lg};
+  @media (max-width: 700px) {
+    padding: ${(p) => p.theme.spacing.md};
+    border-radius: ${(p) => p.theme.radius.md};
+  }
   box-shadow: ${(p) => p.theme.shadowSm};
   transition:
     border-color ${(p) => p.theme.transition},
@@ -28,16 +32,23 @@ export const Badge = styled.span`
 export const PageTitle = styled.h1`
   font-size: 28px;
   letter-spacing: -0.4px;
-  margin: 8px 0 20px;
+  margin: 0 0 ${(p) => p.theme.spacing.sm};
 `;
 export const SectionTitle = styled.h2`
   font-size: 20px;
   letter-spacing: -0.2px;
-  margin: 34px 0 16px;
+  margin: ${(p) => p.theme.layout.sectionGap} 0 ${(p) => p.theme.spacing.md};
+  &:first-of-type {
+    margin-top: ${(p) => p.theme.spacing.lg};
+  }
+  @media (max-width: 700px) {
+    margin-top: ${(p) => p.theme.layout.sectionGapMobile};
+  }
 `;
 export const Muted = styled.p`
   color: ${(p) => p.theme.colors.muted};
   line-height: 1.6;
+  margin: 0;
 `;
 
 export function Avatar({

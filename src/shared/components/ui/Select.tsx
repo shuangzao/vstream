@@ -1,5 +1,6 @@
 "use client";
 import styled from "@emotion/styled";
+import { glassCss } from "@/styles/glass";
 import {
   Button as AriaButton,
   ListBox as AriaListBox,
@@ -66,11 +67,9 @@ const SelectTrigger = styled(AriaButton)`
   }
 `;
 export const StyledPopover = styled(AriaPopover)`
-  background: ${(p) => p.theme.colors.surface};
+  ${(p) => glassCss(p.theme, true)}
   color: ${(p) => p.theme.colors.text};
-  border: 1px solid ${(p) => p.theme.colors.border};
-  border-radius: ${(p) => p.theme.radius.md};
-  box-shadow: ${(p) => p.theme.shadowLg};
+  border-radius: 18px;
   padding: 6px;
   min-width: var(--trigger-width);
   max-height: 320px;

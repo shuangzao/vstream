@@ -104,7 +104,7 @@ export function OAuthButtons({ next }: { next?: string }) {
 const Wrap = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   margin-top: 18px;
 `;
 const OAuthButton = styled(Button)`

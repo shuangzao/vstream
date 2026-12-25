@@ -16,7 +16,7 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <div style={{ marginBottom: 20 }}>
+    <div style={{ marginBottom: 24 }}>
       {crumbs.length ? (
         <nav
           aria-label="Breadcrumb"
@@ -26,7 +26,7 @@ export function PageHeader({
             gap: 4,
             flexWrap: "wrap",
             fontSize: 13,
-            marginBottom: 6,
+            marginBottom: 8,
           }}
         >
           {crumbs.map((c, i) => (

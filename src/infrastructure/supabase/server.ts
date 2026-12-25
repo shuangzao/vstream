@@ -34,3 +34,13 @@ export async function getCurrentProfile() {
   const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
   return data;
 }
+export async function getUnreadNotificationCount(userId: string) {
+  const supabase = await createClient();
+  if (!supabase) return 0;
+  const { count } = await supabase
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .is("read_at", null);
+  return count ?? 0;
+}

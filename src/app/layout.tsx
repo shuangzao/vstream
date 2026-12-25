@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Providers } from "./providers";
 import { AppShell } from "@/shared/components/AppShell";
-import { getCurrentProfile } from "@/infrastructure/supabase/server";
+import { getCurrentProfile, getUnreadNotificationCount } from "@/infrastructure/supabase/server";
 export const metadata: Metadata = {
   title: { default: "VStream", template: "%s - VStream" },
   description: "VStream - platform berbagi dan streaming video",
@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 const themeInitScript = `(function(){try{var t=localStorage.getItem("vstream-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";}var d=document.documentElement;d.dataset.theme=t;d.style.colorScheme=t;d.style.background=t==="light"?"#fbfbfc":"#0d0d11";}catch(e){}})();`;
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const profile = await getCurrentProfile();
+  const unreadNotifications = profile ? await getUnreadNotificationCount(profile.id) : 0;
   return (
     <html lang="id" suppressHydrationWarning>
       <head>
@@ -26,8 +27,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               profile
                 ? {
                     displayName: profile.display_name,
+                    username: profile.username,
                     avatarUrl: profile.avatar_url,
                     role: profile.role,
+                    unreadNotifications,
                   }
                 : null
             }

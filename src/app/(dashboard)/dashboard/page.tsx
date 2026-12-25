@@ -40,7 +40,7 @@ export default async function Page() {
           display: "grid",
           gap: 16,
           gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))",
-          margin: "20px 0",
+          margin: "24px 0",
         }}
       >
         <Card>

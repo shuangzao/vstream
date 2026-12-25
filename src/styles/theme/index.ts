@@ -1,11 +1,12 @@
 import { colors } from "../tokens/colors";
-import { radius, spacing } from "../tokens/spacing";
+import { layout, radius, spacing } from "../tokens/spacing";
 import { typography } from "../tokens/typography";
 import { breakpoints } from "../tokens/breakpoints";
 export interface AppTheme {
   mode: "light" | "dark";
   colors: (typeof colors)["light"] | (typeof colors)["dark"];
   spacing: typeof spacing;
+  layout: typeof layout;
   radius: typeof radius;
   typography: typeof typography;
   breakpoints: typeof breakpoints;
@@ -18,6 +19,7 @@ export const lightTheme: AppTheme = {
   mode: "light",
   colors: colors.light,
   spacing,
+  layout,
   radius,
   typography,
   breakpoints,
@@ -30,6 +32,7 @@ export const darkTheme: AppTheme = {
   mode: "dark",
   colors: colors.dark,
   spacing,
+  layout,
   radius,
   typography,
   breakpoints,

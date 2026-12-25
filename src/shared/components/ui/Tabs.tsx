@@ -14,10 +14,10 @@ import {
  */
 export const Tabs = styled.nav`
   display: flex;
-  gap: 9px;
+  gap: 8px;
   flex-wrap: nowrap;
   overflow-x: auto;
-  padding: 4px 2px 10px;
+  padding: 4px 2px 12px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   &::-webkit-scrollbar {
@@ -37,8 +37,11 @@ export const TabLink = styled(AriaLink)<{ active?: boolean }>`
   font-weight: ${(p) => (p.active ? 600 : 500)};
   cursor: pointer;
   border: 1px solid ${(p) => (p.active ? "transparent" : p.theme.colors.border)};
-  background: ${(p) => (p.active ? p.theme.colors.text : p.theme.colors.surface2)};
-  color: ${(p) => (p.active ? p.theme.colors.bg : p.theme.colors.text)};
+  background: ${(p) => (p.active ? p.theme.colors.chipActiveBg : p.theme.colors.chipBg)};
+  color: ${(p) => (p.active ? p.theme.colors.chipActiveText : p.theme.colors.text)};
+  backdrop-filter: blur(10px) saturate(1.5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  box-shadow: inset 0 1px 0 ${(p) => (p.active ? "transparent" : p.theme.colors.glassHighlight)};
   box-shadow: ${(p) => (p.active ? p.theme.shadowSm : "none")};
   transition:
     background ${(p) => p.theme.transition},
@@ -47,7 +50,7 @@ export const TabLink = styled(AriaLink)<{ active?: boolean }>`
     transform ${(p) => p.theme.transition},
     box-shadow ${(p) => p.theme.transition};
   &[data-hovered] {
-    background: ${(p) => (p.active ? p.theme.colors.text : p.theme.colors.surfaceHover)};
+    background: ${(p) => (p.active ? p.theme.colors.chipActiveBg : p.theme.colors.surfaceHover)};
     border-color: ${(p) => (p.active ? "transparent" : p.theme.colors.borderStrong)};
     transform: translateY(-1px);
     box-shadow: ${(p) => p.theme.shadowSm};
@@ -68,7 +71,7 @@ export const FilterChip = TabLink;
 export const ContentTabs = styled(AriaTabs)``;
 export const ContentTabList = styled(AriaTabList)`
   display: flex;
-  gap: 9px;
+  gap: 8px;
   flex-wrap: wrap;
 `;
 export const ContentTab = styled(AriaTab)`
@@ -79,7 +82,7 @@ export const ContentTab = styled(AriaTab)`
   cursor: pointer;
   outline: none;
   border: 1px solid ${(p) => p.theme.colors.border};
-  background: ${(p) => p.theme.colors.surface2};
+  background: ${(p) => p.theme.colors.chipBg};
   color: ${(p) => p.theme.colors.text};
   transition:
     background ${(p) => p.theme.transition},
@@ -90,8 +93,8 @@ export const ContentTab = styled(AriaTab)`
     transform: translateY(-1px);
   }
   &[data-selected] {
-    background: ${(p) => p.theme.colors.text};
-    color: ${(p) => p.theme.colors.bg};
+    background: ${(p) => p.theme.colors.chipActiveBg};
+    color: ${(p) => p.theme.colors.chipActiveText};
     border-color: transparent;
     font-weight: 600;
     box-shadow: ${(p) => p.theme.shadowSm};
@@ -120,5 +123,5 @@ export const Pagination = styled.nav`
   gap: 12px;
   justify-content: center;
   align-items: center;
-  margin: 36px 0;
+  margin: 32px 0;
 `;

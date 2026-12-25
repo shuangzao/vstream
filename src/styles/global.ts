@@ -16,7 +16,9 @@ export const globalStyles = (theme: AppTheme) => css`
     scroll-behavior: smooth;
   }
   body {
-    background: ${theme.colors.bg};
+    background-color: ${theme.colors.bg};
+    background-image: ${theme.colors.aurora};
+    background-attachment: fixed;
     color: ${theme.colors.text};
     font-family: ${theme.typography.fontFamily};
     transition:
@@ -52,6 +54,11 @@ export const globalStyles = (theme: AppTheme) => css`
   :focus-visible {
     outline: 2px solid ${theme.colors.accent};
     outline-offset: 2px;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    body {
+      background-image: none;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     html {

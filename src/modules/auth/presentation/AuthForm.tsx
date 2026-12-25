@@ -120,11 +120,14 @@ export function AuthForm({
 }
 const Wrap = styled.div`
   max-width: 440px;
-  margin: 40px auto;
+  margin: ${(p) => p.theme.spacing.lg} auto;
+  @media (max-width: 700px) {
+    margin: ${(p) => p.theme.spacing.sm} auto;
+  }
 `;
 const Submit = styled(SpinnerButton)`
   width: 100%;
-  margin-top: 22px;
+  margin-top: ${(p) => p.theme.spacing.lg};
 `;
 const Success = styled.p`
   color: ${(p) => p.theme.colors.success};

@@ -126,7 +126,7 @@ export function VideoGridSkeleton({ count = 8 }: { count?: number }) {
 }
 const SkeletonGrid = styled.div`
   display: grid;
-  gap: 28px 18px;
+  gap: 32px 16px;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   @media (max-width: 640px) {
     grid-template-columns: 1fr;
@@ -148,9 +148,9 @@ export function ChipRowSkeleton({ count = 7 }: { count?: number }) {
 }
 const ChipRow = styled.div`
   display: flex;
-  gap: 9px;
+  gap: 8px;
   overflow: hidden;
-  padding: 4px 2px 10px;
+  padding: 4px 2px 12px;
 `;
 
 export function EmptyState({
@@ -177,9 +177,9 @@ const EmptyBox = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   text-align: center;
-  padding: 56px 20px;
+  padding: 48px 24px;
   color: ${(p) => p.theme.colors.muted};
   border: 1px dashed ${(p) => p.theme.colors.borderStrong};
   border-radius: ${(p) => p.theme.radius.lg};

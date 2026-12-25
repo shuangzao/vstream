@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/infrastructure/supabase/client";
 import { Avatar, Button, FieldError, Select, Textarea } from "@/shared/components/ui";
+import { glassCss } from "@/styles/glass";
 interface CommentItem {
   id: string;
   content: string;
@@ -205,22 +206,29 @@ export function WatchInteractions({ videoId, creatorId }: { videoId: string; cre
   return (
     <div>
       <ActionRow>
-        <Button
-          variant="ghost"
-          onClick={() => void react("like")}
-          aria-pressed={reaction === "like"}
-        >
-          <ThumbsUp size={18} aria-hidden />
-          {counts.like}
-        </Button>
-        <Button
-          variant="ghost"
-          onClick={() => void react("dislike")}
-          aria-pressed={reaction === "dislike"}
-        >
-          <ThumbsDown size={18} aria-hidden />
-          {counts.dislike}
-        </Button>
+        <Segmented role="group" aria-label="Suka atau tidak suka">
+          <SegmentButton
+            type="button"
+            active={reaction === "like"}
+            onClick={() => void react("like")}
+            aria-pressed={reaction === "like"}
+            aria-label="Suka"
+          >
+            <ThumbsUp size={18} aria-hidden />
+            {counts.like}
+          </SegmentButton>
+          <SegmentDivider aria-hidden />
+          <SegmentButton
+            type="button"
+            active={reaction === "dislike"}
+            onClick={() => void react("dislike")}
+            aria-pressed={reaction === "dislike"}
+            aria-label="Tidak suka"
+          >
+            <ThumbsDown size={18} aria-hidden />
+            {counts.dislike}
+          </SegmentButton>
+        </Segmented>
         <Button variant="ghost" onClick={() => void share()}>
           <Share2 size={18} aria-hidden />
           Bagikan
@@ -243,14 +251,18 @@ export function WatchInteractions({ videoId, creatorId }: { videoId: string; cre
           Simpan
         </Button>
         {userId !== creatorId ? (
-          <Button onClick={() => void toggleSubscribe()}>
+          <SubscribeButton
+            type="button"
+            subscribed={subscribed}
+            onClick={() => void toggleSubscribe()}
+            aria-pressed={subscribed}
+          >
             {subscribed ? <Check size={18} aria-hidden /> : <Bell size={18} aria-hidden />}
             {subscribed ? "Berlangganan" : "Langganan"}
-          </Button>
+          </SubscribeButton>
         ) : null}
-        <Button variant="ghost" onClick={() => void report()}>
+        <Button variant="ghost" onClick={() => void report()} aria-label="Laporkan video">
           <Flag size={18} aria-hidden />
-          Laporkan
         </Button>
       </ActionRow>
       {message ? <Info role="status">{message}</Info> : null}
@@ -313,7 +325,7 @@ export function WatchInteractions({ videoId, creatorId }: { videoId: string; cre
 }
 const ActionRow = styled.div`
   display: flex;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
   align-items: center;
   margin: 16px 0;
@@ -325,7 +337,7 @@ const CommentBox = styled.div`
 `;
 const SmallRow = styled.div`
   display: flex;
-  gap: 14px;
+  gap: 16px;
 `;
 const TextBtn = styled.button`
   background: none;
@@ -339,4 +351,68 @@ const TextBtn = styled.button`
 `;
 const Info = styled.p`
   color: ${(p) => p.theme.colors.muted};
+`;
+
+const Segmented = styled.div`
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 999px;
+  overflow: hidden;
+  ${(p) => glassCss(p.theme)}
+`;
+const SegmentButton = styled.button<{ active?: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: none;
+  background: ${(p) => (p.active ? p.theme.colors.surfaceHover : "transparent")};
+  color: ${(p) => p.theme.colors.text};
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background ${(p) => p.theme.transition}, transform ${(p) => p.theme.transition};
+  &:hover {
+    background: ${(p) => p.theme.colors.surfaceHover};
+  }
+  &:active {
+    transform: scale(0.96);
+  }
+  &:focus-visible {
+    outline: 2px solid ${(p) => p.theme.colors.focusRing};
+    outline-offset: -2px;
+  }
+`;
+const SegmentDivider = styled.span`
+  width: 1px;
+  margin: 8px 0;
+  background: ${(p) => p.theme.colors.borderStrong};
+`;
+const SubscribeButton = styled.button<{ subscribed?: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  background: ${(p) =>
+    p.subscribed ? p.theme.colors.chipBg : p.theme.colors.chipActiveBg};
+  color: ${(p) => (p.subscribed ? p.theme.colors.text : p.theme.colors.chipActiveText)};
+  box-shadow: inset 0 1px 0 ${(p) => p.theme.colors.glassHighlight};
+  transition: transform ${(p) => p.theme.transition}, background ${(p) => p.theme.transition};
+  &:hover {
+    transform: translateY(-1px);
+  }
+  &:active {
+    transform: scale(0.96);
+  }
+  &:focus-visible {
+    outline: 2px solid ${(p) => p.theme.colors.focusRing};
+    outline-offset: 2px;
+  }
 `;

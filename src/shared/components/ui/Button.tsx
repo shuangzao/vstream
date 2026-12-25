@@ -30,10 +30,11 @@ export interface ButtonProps {
 
 function buttonCss(theme: AppTheme, variant?: ButtonVariant) {
   const c = theme.colors;
-  const bg = variant === "danger" ? c.danger : variant === "ghost" ? c.surface : c.accent;
+  const bg = variant === "danger" ? c.danger : variant === "ghost" ? c.chipBg : c.accent;
   return `
     display: inline-flex; align-items: center; gap: 8px; justify-content: center;
-    border: 1px solid ${variant === "ghost" ? c.border : "transparent"};
+    border: 1px solid ${variant === "ghost" ? c.glassBorder : "transparent"};
+    ${variant === "ghost" ? `box-shadow: inset 0 1px 0 ${c.glassHighlight}; backdrop-filter: blur(10px) saturate(1.5); -webkit-backdrop-filter: blur(10px) saturate(1.5);` : ""}
     background: ${bg};
     color: ${variant === "ghost" ? c.text : c.accentText};
     padding: 10px 18px; border-radius: ${theme.radius.pill};
@@ -125,8 +126,11 @@ export const LinkButton = styled(AriaLink)`
 export const GhostLink = styled(AriaLink)`
   ${(p) => linkButtonCss(p.theme)}
   padding: 9px 16px;
-  border: 1px solid ${(p) => p.theme.colors.border};
-  background: ${(p) => p.theme.colors.surface};
+  border: 1px solid ${(p) => p.theme.colors.glassBorder};
+  background: ${(p) => p.theme.colors.chipBg};
+  box-shadow: inset 0 1px 0 ${(p) => p.theme.colors.glassHighlight};
+  backdrop-filter: blur(10px) saturate(1.5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
   color: ${(p) => p.theme.colors.text};
   &[data-hovered] {
     background: ${(p) => p.theme.colors.surfaceHover};
